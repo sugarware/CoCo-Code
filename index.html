@@ -239,7 +239,7 @@
       content:""; position:absolute; top:100%; left:0;
       width:1px; height:2px; pointer-events:none;
     }
-    /* v2.70 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.71 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -249,7 +249,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>ここコード</h1><span class="header-version">v2.70</span></div>
+        <div class="title-row"><h1>ここコード</h1><span class="header-version">v2.71</span></div>
         <div class="sub">ここで使うコードを、今すぐ表示！</div>
       </div>
       <div class="toolbar">
@@ -278,7 +278,7 @@
       <main id="listRight" class="list" aria-label="ID一覧 右側"></main>
 
       <div class="footnote">
-        v2.70 — item menu wording and add/edit title clarification; startup diagnostic retained.
+        v2.71 — configurable nearby radius; startup diagnostic retained.
       </div>
     </div>
   </div>
@@ -305,6 +305,15 @@
           <button class="btn" id="layoutAutoBtn" type="button">自動</button>
           <button class="btn" id="layoutLightBtn" type="button">ライト</button>
           <button class="btn" id="layoutDarkBtn" type="button">ダーク</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>ここ半径</label>
+        <div class="layout-choice" id="radiusChoice" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+          <button class="btn" type="button" data-radius="50" style="padding-inline:4px;">50m</button>
+          <button class="btn" type="button" data-radius="100" style="padding-inline:4px;">100m</button>
+          <button class="btn" type="button" data-radius="200" style="padding-inline:4px;">200m</button>
+          <button class="btn" type="button" data-radius="500" style="padding-inline:4px;">500m</button>
         </div>
       </div>
       <div class="field">
@@ -443,7 +452,7 @@
           <button class="btn" id="addMapLocationBtn" type="button">地図</button>
         </div>
         <div class="location-list" id="locationList"></div>
-        <div class="notice">1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から200m以内に登録地点が1つでもあれば表示されます。</div>
+        <div class="notice">1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から「ここ半径」以内に登録地点が1つでもあれば表示されます。</div>
       </div>
 
       <div class="field">
@@ -662,17 +671,19 @@
 
     // v2.48: show app version beside the title and provide the public app URL as an initial QR item.
     Object.assign(EN_TEXT, {
+      "ここ半径":"Nearby Radius",
       "言語 / Language":"Language", "追加":"Add", "ID追加":"Add ID", "削除":"Delete", "現在地向け":"Nearby",
       "App1　URLスキームでアプリ起動":"App1  Launch app with URL scheme", "App2　ショートカットでアプリ起動":"App2  Launch app with Shortcut", "Link　普通のURLを開く":"Link  Open a Web URL", "QR　QRコードを表示":"QR  Show QR code", "BAR　バーコードを表示":"BAR  Show barcode", "Memo　メモを表示":"Memo  Show memo",
-      "1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から200m以内に登録地点が1つでもあれば表示されます。":"You can register multiple locations for one item. The 📍 tab shows an item when it has at least one Tag, is valid Every Day or today, and has a registered location within 200 m of your current position.",
+      "1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から「ここ半径」以内に登録地点が1つでもあれば表示されます。":"You can register multiple locations for one item. The 📍 tab shows an item when it has at least one Tag, is valid Every Day or today, and has a registered location within the configured Nearby Radius of your current position.",
       "タブの色":"Tab Color", "登録済みコードです。再読み取りすると置き換わります。":"A code is already registered. Scanning again will replace it.", "位置情報は未登録です。":"No locations registered.", "取得中…":"Getting location…", "検索中…":"Searching…", "カメラを停止":"Stop Camera", "認識しました":"Code detected", "画像を解析しています…":"Analyzing image…", "地点名を保存":"Save Location Name", "この地点を削除":"Delete This Location", "地図の検索":"Map Search", "お気に入りから外す":"Remove from Favorites", "お気に入りに追加":"Add to Favorites", "ドラッグして並び替え":"Drag to reorder",
-      "一致する🆔項目がありません。":"No matching ID items.", "お気に入りのIDがありません。":"No favorite IDs yet.", "現在地を取得しています…":"Getting your current location…", "現在地から200m以内に登録されたIDはありません。":"No registered IDs were found within 200 m of your current location.", "📍をダブルタップすると、現在地から200m以内のIDを表示します。":"Double-tap 📍 to show IDs within 200 m of your current location.", "♻️タグ無しには🆔項目がありません。":"There are no ID items under Untagged.",
+      "一致する🆔項目がありません。":"No matching ID items.", "お気に入りのIDがありません。":"No favorite IDs yet.", "現在地を取得しています…":"Getting your current location…", "♻️タグ無しには🆔項目がありません。":"There are no ID items under Untagged.",
       "地点名":"Location Name", "アプリ":"App", "URLスキーム":"URL Scheme", "ショートカット名":"Shortcut Name", "バーコード":"Barcode", "不明":"Unknown", "元画像":"Original", "メモを入力してください。":"Enter a memo."
     });
     Object.assign(ZH_TEXT, {
+      "ここ半径":"附近半径",
       "App1　URLスキームでアプリ起動":"App1　通过 URL Scheme 启动应用", "App2　ショートカットでアプリ起動":"App2　通过快捷指令启动应用", "Link　普通のURLを開く":"Link　打开普通网页链接", "QR　QRコードを表示":"QR　显示二维码", "BAR　バーコードを表示":"BAR　显示条形码", "Memo　メモを表示":"Memo　显示备注",
-      "1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から200m以内に登録地点が1つでもあれば表示されます。":"一个项目可登记多个地点。项目至少有一个 Tag、有效期为“每天”或今天，并且至少有一个登记地点距当前位置 200 米以内时，会显示在 📍 标签页中。",
-      "一致する🆔項目がありません。":"没有匹配的 ID 项目。", "お気に入りのIDがありません。":"还没有收藏的 ID。", "現在地を取得しています…":"正在获取当前位置…", "現在地から200m以内に登録されたIDはありません。":"当前位置 200 米内没有已登记的 ID。", "📍をダブルタップすると、現在地から200m以内のIDを表示します。":"双击 📍 可显示当前位置 200 米内的 ID。", "♻️タグ無しには🆔項目がありません。":"“无标签”中没有 ID 项目。", "地点名":"地点名称", "アプリ":"应用", "URLスキーム":"URL Scheme", "ショートカット名":"快捷指令名称", "バーコード":"条形码", "不明":"未知", "元画像":"原始图案"
+      "1つの項目に複数地点を登録できます。📍タブでは、Tagが1つ以上あり、有効期間が「毎日」または今日で、現在地から「ここ半径」以内に登録地点が1つでもあれば表示されます。":"一个项目可登记多个地点。项目至少有一个 Tag、有效期为“每天”或今天，并且至少有一个登记地点在设定的附近半径内时，会显示在 📍 标签页中。",
+      "一致する🆔項目がありません。":"没有匹配的 ID 项目。", "お気に入りのIDがありません。":"还没有收藏的 ID。", "現在地を取得しています…":"正在获取当前位置…", "♻️タグ無しには🆔項目がありません。":"“无标签”中没有 ID 项目。", "地点名":"地点名称", "アプリ":"应用", "URLスキーム":"URL Scheme", "ショートカット名":"快捷指令名称", "バーコード":"条形码", "不明":"未知", "元画像":"原始图案"
     });
     Object.assign(EN_HELP, {
       "写真や保存画像に含まれるQRコード／バーコードを読み取って登録します。":"Scan a QR code or barcode from a photo or saved image and register it.",
@@ -687,6 +698,7 @@
     });
 
     Object.assign(EN_TEXT, {
+      "ここ半径":"Nearby Radius",
       "タグ":"Tag", "タグ無し":"Untagged", "検出開始":"Start Detection", "検出中…":"Detecting…",
       "項目データを読み取りました":"Item Data Scanned", "位置情報だけ追加":"Add Locations Only", "項目データを置き換え":"Replace Item Data",
       "取り込み方法を選んでください。":"Choose how to import this item.", "地図を読み込めませんでした。通信状態を確認してください。":"Could not load the map. Check your connection.",
@@ -694,6 +706,7 @@
       "検索できませんでした。通信状態を確認してください。":"Search failed. Check your connection.", "ここコード 項目データ":"CoCo-Code Item Data"
     });
     Object.assign(ZH_TEXT, {
+      "ここ半径":"附近半径",
       "タグ":"Tag", "検出開始":"开始检测", "検出中…":"检测中…",
       "項目データを読み取りました":"已读取项目数据", "位置情報だけ追加":"仅添加位置信息", "項目データを置き換え":"替换项目数据",
       "取り込み方法を選んでください。":"请选择导入方式。", "地図を読み込めませんでした。通信状態を確認してください。":"无法加载地图，请检查网络连接。",
@@ -777,7 +790,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.70";
+      if(headerVersion) headerVersion.textContent="v2.71";
       document.title=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
@@ -794,6 +807,11 @@
       autoBtn?.classList.toggle("selected",mode === "auto");
       light?.classList.toggle("selected",mode === "light");
       darkBtn?.classList.toggle("selected",mode === "dark");
+      document.querySelectorAll("#radiusChoice [data-radius]").forEach(btn=>{
+        const selected=Number(btn.dataset.radius)===settings.locationRadius;
+        btn.classList.toggle("selected",selected);
+        btn.setAttribute("aria-pressed",String(selected));
+      });
     }
     systemDarkQuery?.addEventListener?.("change",()=>{ if(settings.layout === "auto") applyLayoutTheme(); });
     applyLayoutTheme();
@@ -804,7 +822,7 @@
     { const valid=new Set(settings.tags.map(t=>t.id)); items=items.map(x=>({...x,tagIds:x.tagIds.filter(id=>valid.has(id))})); }
     let editingId = null;
     let wakeLock = null;
-    const LOCATION_RADIUS_M = 200;
+    
     const QUICK_LOCATION_VALID_MS = 60 * 1000;
     let locationState = { status:"idle", current:null, currentAt:0, distances:new Map(), errorMessage:"" };
     let quickLocationExpiryTimer = null;
@@ -1003,7 +1021,7 @@
         tags=names.map((name,i)=>({id:`tag-${i+1}`,name:String(name||`Tag${i+1}`).slice(0,12),color:validColorName(colors[i],DEFAULT_GROUP_COLORS[i%DEFAULT_GROUP_COLORS.length])}));
       }
       const layout = raw?.layout === "dark" ? "dark" : raw?.layout === "light" ? "light" : "auto";
-      return { tags, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
+      return { tags, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
     }
 
     function loadSettings() {
@@ -1047,7 +1065,7 @@
       let selectedLabel = "";
       if (selectedTag) selectedLabel = tagFullLabel(selectedTag.name);
       else if (activeTab === "star") selectedLabel = tr("お気に入り","Favorites","收藏");
-      else if (activeTab === "location") selectedLabel = tr("現在地向け","Nearby","附近");
+      else if (activeTab === "location") selectedLabel = `${tr("現在地向け","Nearby","附近")} ${settings.locationRadius}m`;
       else if (activeTab === "search") selectedLabel = tr("検索","Search","搜索");
       else if (activeTab === "untagged") selectedLabel = tr("タグ無し","Untagged","无标签");
       selectedTagName.textContent = selectedLabel ? `${selectedLabel} (${count})` : "";
@@ -1123,20 +1141,25 @@
       return item.validityType !== "date" || item.validDate === localDateYmd();
     }
 
+    function nearbyDistances(current) {
+      const distances=new Map();
+        for (const item of items) {
+          if (!item.tagIds.length) continue;
+          if (!isItemValidToday(item)) continue;
+          let min=Infinity;
+          for (const p of (item.locations || [])) min=Math.min(min,distanceMeters(current.lat,current.lng,p.lat,p.lng));
+          if (min <= settings.locationRadius) distances.set(item.id,min);
+        }
+      return distances;
+    }
+
     async function refreshNearbyItems() {
       locationState={status:"loading",current:null,currentAt:0,distances:new Map(),errorMessage:""};
       render();
       try {
         const pos=await getCurrentPositionPromise();
         const current={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};
-        const distances=new Map();
-        for (const item of items) {
-          if (!item.tagIds.length) continue;
-          if (!isItemValidToday(item)) continue;
-          let min=Infinity;
-          for (const p of (item.locations || [])) min=Math.min(min,distanceMeters(current.lat,current.lng,p.lat,p.lng));
-          if (min <= LOCATION_RADIUS_M) distances.set(item.id,min);
-        }
+        const distances=nearbyDistances(current);
         const currentAt=Date.now();
         locationState={status:"ok",current,currentAt,distances,errorMessage:""};
         if (quickLocationExpiryTimer) clearTimeout(quickLocationExpiryTimer);
@@ -1159,7 +1182,7 @@
     function hasNearbyRegisteredLocation(item) {
       if (!hasRecentNearbyLocation()) return false;
       const current=locationState.current;
-      return (item.locations || []).some(p => distanceMeters(current.lat,current.lng,p.lat,p.lng) <= LOCATION_RADIUS_M);
+      return (item.locations || []).some(p => distanceMeters(current.lat,current.lng,p.lat,p.lng) <= settings.locationRadius);
     }
 
     function canQuickAddLocation(item) {
@@ -1564,8 +1587,8 @@
         } else if (activeTab === "location") {
           if (locationState.status === "loading") empty.textContent = tr("現在地を取得しています…","Getting current location…","正在获取当前位置…");
           else if (locationState.status === "error") { empty.classList.add("location-error"); empty.textContent = locationState.errorMessage; }
-          else if (locationState.status === "ok") empty.textContent = tr("現在地から200m以内に登録されたIDはありません。","No registered IDs within 200 m.","当前位置 200 米内没有已登记的 ID。");
-          else empty.textContent = tr("📍をダブルタップすると、現在地から200m以内のIDを表示します。","Double-tap 📍 to show IDs within 200 m of your current location.","双击 📍 可显示当前位置 200 米内的 ID。");
+          else if (locationState.status === "ok") empty.textContent = tr(`現在地から${settings.locationRadius}m以内に登録されたIDはありません。`,`No registered IDs within ${settings.locationRadius} m.`,`当前位置 ${settings.locationRadius} 米内没有已登记的 ID。`);
+          else empty.textContent = tr(`📍をダブルタップすると、現在地から${settings.locationRadius}m以内のIDを表示します。`,`Double-tap 📍 to show IDs within ${settings.locationRadius} m of your current location.`,`双击 📍 可显示当前位置 ${settings.locationRadius} 米内的 ID。`);
         } else {
           empty.textContent = activeTab === "untagged" ? "♻️タグ無しには🆔項目がありません。" : `${settings.tags.find(t=>`tag:${t.id}`===activeTab)?.name || "Tag"}には🆔項目がありません。`;
         }
@@ -1819,7 +1842,7 @@
         const nextItems=data.items.map(x=>normalizeItem(x)).map(item=>{const before=item.tagIds.length;item.tagIds=item.tagIds.filter(id=>validTagIds.has(id));if(before!==item.tagIds.length)rescued++;return item;});
         if (!await appConfirm(tr(`現在の${items.length}件を、読み込んだ${nextItems.length}件で置き換えますか？`,`Replace the current ${items.length} item(s) with the imported ${nextItems.length} item(s)?`,`要用导入的 ${nextItems.length} 个项目替换当前 ${items.length} 个项目吗？`))) return;
         // 検証・変換完了後にだけ現在データを書き換える。
-        items=nextItems; settings=nextSettings; activeTab="star"; saveSettings(); saveItems(); applyLayoutTheme(); refreshTabs(); render(); closeDataModal();
+        items=nextItems; settings=nextSettings; activeTab="star"; saveSettings(); saveItems(); applyLayoutTheme(); if(locationState.status==="ok" && locationState.current) locationState.distances=nearbyDistances(locationState.current); refreshTabs(); render(); closeDataModal();
         alert(`${items.length}件を読み込みました。${rescued ? `\n${rescued}項目で存在しないTagを外しました。` : ""}`);
       } catch(e) {
         alert("このデータは読み込めませんでした。\n現在のデータは変更されていません。");
@@ -1834,7 +1857,7 @@
       items=cloneInitial(resetLang === "en" ? INITIAL_ITEMS_EN : resetLang === "zh" ? INITIAL_ITEMS_ZH : INITIAL_ITEMS).map(x=>normalizeItem(x)).map(item=>({...item,tagIds:item.tagIds.filter(id=>validTagIds.has(id))}));
       activeTab="star"; searchQuery=""; searchInput.value="";
       saveSettings(); saveItems(); localStorage.setItem(INITIALIZED_KEY,"1");
-      applyLayoutTheme(); refreshTabs(); render(); closeDataModal();
+      applyLayoutTheme(); if(locationState.status==="ok" && locationState.current) locationState.distances=nearbyDistances(locationState.current); refreshTabs(); render(); closeDataModal();
       alert(tr("データと設定を初期状態に戻しました。","Data and settings have been reset.","数据和设置已恢复到初始状态。"));
     }
 
@@ -3123,6 +3146,13 @@
     layoutAutoBtn.addEventListener("click",()=>{settings.layout="auto";saveSettings();applyLayoutTheme();});
     layoutLightBtn.addEventListener("click",()=>{settings.layout="light";saveSettings();applyLayoutTheme();});
     layoutDarkBtn.addEventListener("click",()=>{settings.layout="dark";saveSettings();applyLayoutTheme();});
+    document.querySelectorAll("#radiusChoice [data-radius]").forEach(btn=>btn.addEventListener("click",()=>{
+      const previous=settings.locationRadius;
+      settings.locationRadius=Number(btn.dataset.radius);
+      if(!saveSettings()) settings.locationRadius=previous;
+      if(locationState.status==="ok" && locationState.current) locationState.distances=nearbyDistances(locationState.current);
+      applyLayoutTheme(); render();
+    }));
     openTabSettingsBtn.addEventListener("click", () => { closeDataModal(); openTabSettings(); });
     addGroupBtn.addEventListener("click", addTabDraft);
     saveTabSettingsBtn.addEventListener("click", saveTabSettings);
