@@ -239,7 +239,10 @@
       content:""; position:absolute; top:100%; left:0;
       width:1px; height:2px; pointer-events:none;
     }
-    /* v2.71 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* ID editor follows the visible viewport while the keyboard is open. */
+    #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
+    #editModal > .sheet { max-height:min(92dvh, 100%); }
+    /* v2.72 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -249,7 +252,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>ここコード</h1><span class="header-version">v2.71</span></div>
+        <div class="title-row"><h1>ここコード</h1><span class="header-version">v2.72</span></div>
         <div class="sub">ここで使うコードを、今すぐ表示！</div>
       </div>
       <div class="toolbar">
@@ -278,7 +281,7 @@
       <main id="listRight" class="list" aria-label="ID一覧 右側"></main>
 
       <div class="footnote">
-        v2.71 — configurable nearby radius; startup diagnostic retained.
+        v2.72 — ID editor keyboard visibility adjustment.
       </div>
     </div>
   </div>
@@ -790,7 +793,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.71";
+      if(headerVersion) headerVersion.textContent="v2.72";
       document.title=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"ここコード":lang==="zh"?"这里码":"CoCo-Code";
@@ -1898,7 +1901,8 @@
       modal.classList.add("show");
       modal.setAttribute("aria-hidden", "false");
       translateDom(modal);
-      setTimeout(() => nameInput.focus(), 50);
+      syncEditViewport();
+      setTimeout(() => { if (modal.classList.contains("show")) nameInput.focus(); }, 50);
     }
 
     function renderLocationList() {
@@ -2107,6 +2111,8 @@
       await stopCamera();
       modal.classList.remove("show");
       modal.setAttribute("aria-hidden", "true");
+      modal.style.removeProperty("--edit-top");
+      modal.style.removeProperty("--edit-height");
       editingId = null;
     }
 
@@ -3096,6 +3102,37 @@
       await refreshNearbyItems();
       if (locationState.status === "ok") showLocationUpdatedNotice();
     });
+
+    const editPanelBody = modal.querySelector(".panel-body");
+    let editViewportFrame = 0;
+    function syncEditViewport() {
+      if (!modal.classList.contains("show")) return;
+      const viewport = window.visualViewport;
+      modal.style.setProperty("--edit-top", `${viewport?.offsetTop || 0}px`);
+      modal.style.setProperty("--edit-height", `${viewport?.height || window.innerHeight}px`);
+      cancelAnimationFrame(editViewportFrame);
+      editViewportFrame = requestAnimationFrame(() => {
+        if (!modal.classList.contains("show")) return;
+        const input = document.activeElement;
+        if (!input || !editPanelBody.contains(input) || !input.matches('textarea, input:not([type="file"]):not([type="hidden"])')) return;
+        const bounds = editPanelBody.getBoundingClientRect();
+        const field = input.getBoundingClientRect();
+        const top = bounds.top + 12, bottom = bounds.bottom - 12;
+        if (bottom <= top) return;
+        if (field.height > bottom - top || field.top < top) {
+          editPanelBody.scrollTop += field.top - top;
+        } else if (field.bottom > bottom) {
+          editPanelBody.scrollTop += field.bottom - bottom;
+        }
+      });
+    }
+    editPanelBody.addEventListener("focusin", () => {
+      syncEditViewport();
+      [100, 350, 650].forEach(ms => setTimeout(syncEditViewport, ms));
+    });
+    window.visualViewport?.addEventListener("resize", syncEditViewport, { passive:true });
+    window.visualViewport?.addEventListener("scroll", syncEditViewport, { passive:true });
+    window.addEventListener("resize", syncEditViewport, { passive:true });
 
     function syncTabSettingsViewport() {
       if (!tabSettingsModal.classList.contains("show")) return;
