@@ -1,0 +1,10 @@
+{
+  "version": "2.75",
+  "protocol": 1,
+  "files": {
+    "index.html": "1cface51a84e74d1877691be52c63e9e605fbd304b136155c756b6aa19abdd43",
+    "manifest.webmanifest": "66f43b442cf3efddafbad9c9028202275b55eb588851913a6397817b5a22a5ef",
+    "icon-192.png": "1b3a79812d3cd5a1bc06d96595cbb4d6f0ca149eec6d0391d25618d663d762e4",
+    "icon-512.png": "5375063952783f271003af4845c668c3203734fdd94222b2924031b3435abf18"
+  }
+}

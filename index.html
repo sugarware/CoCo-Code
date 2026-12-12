@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ここ❗️">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.74">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.74">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.74">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.75">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.75">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.75">
   <title>ここ❗️</title>
   <style>
     :root {
@@ -242,7 +242,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.74 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.75 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -252,7 +252,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>ここ❗️</h1><span class="header-version">v2.74</span></div>
+        <div class="title-row"><h1>ここ❗️</h1><span class="header-version">v2.75</span></div>
         <div class="sub">ここで使うもの、すぐここに。</div>
       </div>
       <div class="toolbar">
@@ -281,7 +281,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.74 — Item terminology update.
+        v2.75 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -329,6 +329,14 @@
         </div>
         <input id="importFileInput" type="file" accept="application/json,.json" class="hidden">
         <div class="notice">読み込みは全データを置き換えます。先に保存してください。</div>
+      </div>
+      <div class="field" id="releaseSettings">
+        <label id="releaseTitle"></label>
+        <div class="notice" id="releaseStatus" aria-live="polite"></div>
+        <button class="btn" id="releaseCheck" type="button"></button>
+        <button class="btn primary" id="releaseUpdate" type="button" disabled></button>
+        <label id="storageTitle"></label>
+        <div class="notice" id="storageStatus" aria-live="polite"></div>
       </div>
       <div class="notice" style="text-align:center;margin-top:16px;">©︎2026 Sugarware</div>
     </div></div>
@@ -789,11 +797,12 @@
     }
     function applyLanguage(){
       translateDom(document);
+      refreshRelease();
       const lang=currentLanguage();
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.74";
+      if(headerVersion) headerVersion.textContent="v2.75";
       document.title=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
@@ -1795,6 +1804,7 @@
       refreshTabs();
       dataModal.classList.add("show");
       dataModal.setAttribute("aria-hidden", "false");
+      refreshRelease();
     }
 
     function releaseFormFocus() {
@@ -3323,9 +3333,48 @@
       }
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+    const RELEASE="2.75";
+    let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
+    const rel=id=>document.getElementById(id);
+    function workerCall(type,extra={}){
+      return new Promise((resolve,reject)=>{
+        const worker=navigator.serviceWorker?.controller;
+        if(!worker){reject(Error("No controller"));return;}
+        const ch=new MessageChannel();
+        const timer=setTimeout(()=>{ch.port1.close();reject(Error("Timeout"));},type==="update"?120000:20000);
+        ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();e.data.ok?resolve(e.data):reject(Error(e.data.error));};
+        worker.postMessage({type,...extra},[ch.port2]);
+      });
     }
+    function releaseLabels(){
+      rel("releaseTitle").textContent=tr("バージョン管理","Version management","版本管理");
+      rel("storageTitle").textContent=tr("ストレージ管理","Storage management","存储管理");
+      rel("releaseCheck").textContent=tr("新バージョンの確認","Check for updates","检查新版本");
+      rel("releaseUpdate").textContent=tr("バージョンアップの実行","Install update","安装更新");
+      rel("releaseCheck").disabled=releaseBusy;
+      rel("releaseUpdate").disabled=releaseBusy||!releaseInfo?.available;
+      rel("releaseStatus").textContent=tr("現在：","Current: ","当前：")+"v"+RELEASE+" / "+tr("最新：","Latest: ","最新：")+(releaseInfo?"v"+releaseInfo.version:tr("未確認","Unchecked","未检查"))+(releaseChecked?" / "+releaseChecked.toLocaleString():"")+(releaseBusy?" / "+tr("処理中…","Working…","处理中…"):releaseError?" / "+tr("処理失敗。再確認してください。","Failed. Please check again.","失败，请重新检查。"):"");
+    }
+    async function refreshRelease(){
+      releaseLabels();let persisted=null,cached=null;
+      try{if(navigator.storage?.persisted)persisted=await navigator.storage.persisted();}catch{}
+      try{cached=(await workerCall("status")).cached;}catch{}
+      rel("storageStatus").textContent=tr("永続化ストレージ：","Persistent storage: ","持久存储：")+(persisted===null?tr("不明","Unknown","未知"):persisted?"ON":"OFF")+" / "+tr("アプリ本体キャッシュ：","App cache: ","应用缓存：")+(cached===null?tr("不明","Unknown","未知"):cached?tr("保存済み","Saved","已保存"):tr("なし","Missing","无"));
+    }
+    rel("releaseCheck").addEventListener("click",async()=>{releaseBusy=true;releaseError=false;releaseInfo=null;releaseChecked=null;releaseLabels();try{releaseInfo=await workerCall("check");releaseChecked=new Date();}catch{releaseError=true;}finally{releaseBusy=false;releaseLabels();}});
+    rel("releaseUpdate").addEventListener("click",async()=>{if(!releaseInfo?.available||releaseBusy)return;releaseBusy=true;releaseError=false;releaseLabels();try{await workerCall("update",{version:releaseInfo.version});location.reload();}catch{releaseError=true;releaseInfo=null;releaseBusy=false;releaseLabels();}});
+    async function initRelease(){
+      try{if(navigator.storage?.persist && !await navigator.storage.persisted())await navigator.storage.persist();}catch{}
+      refreshRelease();
+    }
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load",async()=>{
+        try{await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready;await workerCall("boot-ok",{version:RELEASE});}catch{}
+        initRelease();
+      });
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{workerCall("boot-ok",{version:RELEASE}).catch(()=>{});refreshRelease();});
+    }else window.addEventListener("load",initRelease);
+
 
     refreshTabs();
     render();
