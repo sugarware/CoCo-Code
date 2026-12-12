@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#f5f5f2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ここ❗️">
+  <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.76">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.76">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.76">
-  <title>ここ❗️</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.77">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.77">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.77">
+  <title>CoCo!</title>
   <style>
     :root {
       --bg: #f5f5f2;
@@ -245,18 +245,18 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.76 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.77 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
 </head>
 <body>
-  <div id="startupProbe" aria-live="polite">ここ❗️　起動中…</div>
+  <div id="startupProbe" aria-live="polite">CoCo!　起動中…</div>
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>ここ❗️</h1><span class="header-version">v2.76</span></div>
-        <div class="sub">ここで使うもの、すぐここに。</div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.77</span></div>
+        <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
         <button class="btn" id="dataBtn" aria-label="設定">⚙️</button>
@@ -284,7 +284,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.76 — Manual updates / persistent storage.
+        v2.77 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -522,7 +522,7 @@
     const SETTINGS_KEY = "idPortalSettings.v10";
     const INITIALIZED_KEY = "idPortalInitialized.v219";
     const INITIAL_SETTINGS = {"tags":[{"id":"tag-shopping","name":"🛒：買い物","color":"lavender"},{"id":"tag-event","name":"🎫：イベント","color":"darkblue"}],"starColor":"navy","locationColor":"vividlime","searchColor":"white","untaggedColor":"yellow","layout":"dark","language":"ja"};
-    const INITIAL_ITEMS = [{"id":"sample-cocomart","name":"ココマート会員証","type":"barcode","value":"COCOMART-SAMPLE-001","barcodeFormat":"CODE128","color":"green","favorite":true,"tagIds":["tag-shopping"],"codeSpec":{"symbology":"CODE128","source":"sample","detected":{"symbology":true}},"memo":"これは使い方を試すための架空の会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":35.681236,"lng":139.767125,"label":"東京駅"},{"lat":34.702485,"lng":135.495951,"label":"大阪駅"}]},{"id":"sample-rakutenpay","name":"楽天ペイ","type":"app1","value":"rakutenpay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"楽天ペイアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-paypay","name":"PayPay","type":"app1","value":"PayPay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"PayPayアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-cocogolf","name":"ココゴルフ会員証","type":"qr","value":"COCOGOLF-SAMPLE-001","barcodeFormat":"CODE128","color":"vividgreen","favorite":true,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOGOLF-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"これは使い方を試すための架空のゴルフ場会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":33.503,"lng":-82.0205,"label":"オーガスタ・ナショナル・ゴルフクラブ"}]},{"id":"sample-cocofes-2027","name":"ココフェス2027 入場券","type":"qr","value":"COCOFES-2027-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2027-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"2027年10月17日に東京ビッグサイトで開催される架空イベントの入場券です。","validityType":"date","validDate":"2027-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-cocofes-2026","name":"ココフェス2026 入場券","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"有効期間が終了したためTagを外したサンプルです。終了した項目を削除せず残しておくこともできます。","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-emojidas","name":"絵文字ダス","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"タグ表示に使える絵文字を探す為のWebアプリを起動します","validityType":"daily","validDate":"","locations":[]},      {"id":"sample-cococode-share","name":"ここ❗️","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"ここ❗️を他の人に紹介するための公開URLです。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-shopping-memo","name":"買い物リスト","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"牛乳\n卵\nティッシュ\n電池","validityType":"daily","validDate":"","locations":[]}];
+    const INITIAL_ITEMS = [{"id":"sample-cocomart","name":"ココマート会員証","type":"barcode","value":"COCOMART-SAMPLE-001","barcodeFormat":"CODE128","color":"green","favorite":true,"tagIds":["tag-shopping"],"codeSpec":{"symbology":"CODE128","source":"sample","detected":{"symbology":true}},"memo":"これは使い方を試すための架空の会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":35.681236,"lng":139.767125,"label":"東京駅"},{"lat":34.702485,"lng":135.495951,"label":"大阪駅"}]},{"id":"sample-rakutenpay","name":"楽天ペイ","type":"app1","value":"rakutenpay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"楽天ペイアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-paypay","name":"PayPay","type":"app1","value":"PayPay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"PayPayアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-cocogolf","name":"ココゴルフ会員証","type":"qr","value":"COCOGOLF-SAMPLE-001","barcodeFormat":"CODE128","color":"vividgreen","favorite":true,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOGOLF-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"これは使い方を試すための架空のゴルフ場会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":33.503,"lng":-82.0205,"label":"オーガスタ・ナショナル・ゴルフクラブ"}]},{"id":"sample-cocofes-2027","name":"ココフェス2027 入場券","type":"qr","value":"COCOFES-2027-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2027-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"2027年10月17日に東京ビッグサイトで開催される架空イベントの入場券です。","validityType":"date","validDate":"2027-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-cocofes-2026","name":"ココフェス2026 入場券","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"有効期間が終了したためTagを外したサンプルです。終了した項目を削除せず残しておくこともできます。","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-emojidas","name":"絵文字ダス","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"タグ表示に使える絵文字を探す為のWebアプリを起動します","validityType":"daily","validDate":"","locations":[]},      {"id":"sample-cococode-share","name":"CoCo!","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"CoCo!を他の人に紹介するための公開URLです。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-shopping-memo","name":"買い物リスト","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"牛乳\n卵\nティッシュ\n電池","validityType":"daily","validDate":"","locations":[]}];
 
     const INITIAL_SETTINGS_EN = {"tags":[{"id":"tag-shopping","name":"🛒:Shopping","color":"lavender"},{"id":"tag-event","name":"🎫:Events","color":"darkblue"}],"starColor":"navy","locationColor":"vividlime","searchColor":"white","untaggedColor":"yellow","layout":"dark","language":"en"};
     const INITIAL_ITEMS_EN = [
@@ -634,24 +634,24 @@
     }
 
     const EN_TEXT = {
-      "ここ❗️":"CoCo!", "ここで使うもの、すぐここに。":"What you need here, right here.", "設定":"Settings", "閉じる":"Close", "タブ(Tag)":"Tabs (Tags)", "タブ(Tag)設定":"Tab (Tag) Settings", "レイアウト":"Appearance", "自動":"Auto", "ライト":"Light", "ダーク":"Dark", "データ保存・読み込み":"Data Backup / Restore", "登録データをJSON形式で保存・復元します。":"Save and restore registered data in JSON format.", "ファイルに保存":"Export to File", "ファイルから読み込み":"Import from File", "データを初期化":"Reset Data", "読み込みは全データを置き換えます。先に保存してください。":"Import replaces all current data. Export a backup first.",
+      "CoCo!":"CoCo!", "ココで使うもの、すぐCoCoに。":"What you need here, right here.", "設定":"Settings", "閉じる":"Close", "タブ(Tag)":"Tabs (Tags)", "タブ(Tag)設定":"Tab (Tag) Settings", "レイアウト":"Appearance", "自動":"Auto", "ライト":"Light", "ダーク":"Dark", "データ保存・読み込み":"Data Backup / Restore", "登録データをJSON形式で保存・復元します。":"Save and restore registered data in JSON format.", "ファイルに保存":"Export to File", "ファイルから読み込み":"Import from File", "データを初期化":"Reset Data", "読み込みは全データを置き換えます。先に保存してください。":"Import replaces all current data. Export a backup first.",
       "保存":"Save", "名称・色・並び順を設定します。「:」「：」の前までをタブに表示（区切りなしは先頭1文字）。Tagを削除しても項目は残ります。":"Set names, colors, and order. Text before ':' is shown on the tab (or the first character if there is no separator). Deleting a Tag does not delete items.", "お気に入り":"Favorites", "現在地":"Nearby", "検索":"Search", "タグ無し":"Untagged", "＋ Tag追加":"＋ Add Tag", "項目を追加":"Add Item", "項目を編集":"Edit Item", "キャンセル":"Cancel", "表示名":"Name", "コードを読み取る":"Scan Code", "画像から読み取る":"Scan Image", "カメラで読み取る":"Scan Camera", "公式アプリを登録":"Register App", "認識":"Detected", "QRコード／主要バーコードを自動判定します。":"Automatically detects QR codes and major barcode formats.", "手入力・詳細設定":"Manual / Advanced Settings", "詳細設定を隠す":"Hide Advanced Settings", "動作":"Action", "バーコード形式":"Barcode Format", "コード内容":"Code Content", "Appleショートカットの初回設定":"Initial Apple Shortcut Setup", "作成するショートカット名":"Shortcut name to create", "名前をコピー":"Copy Name", "作成を開始":"Start Setup", "起動テスト":"Test Launch", "初回のみ、iOSからアプリ起動の許可を求められる場合があります。継続して使う場合は「常に許可」を選ぶと、次回以降スムーズに起動できます。":"iOS may ask for permission the first time. If you plan to keep using it, choosing Always Allow makes later launches smoother.", "メモ":"Memo", "有効期間":"Validity", "毎日":"Every Day", "特定の日付":"Specific Date", "📍タブの候補になるのは、「毎日」または今日の日付に一致する項目だけです。":"The 📍 tab includes only IDs set to Every Day or to today's date.", "Tag（複数選択可）":"Tags (multiple allowed)", "位置情報":"Locations", "現在地を追加":"Add Current Location", "地図":"Map", "ボタン色":"Button Color", "この項目を削除":"Delete This Item", "地図から位置を追加":"Add Location from Map", "この位置を追加":"Add This Location", "検索":"Search", "地点を選択してください。":"Select a location.", "再構成":"Rebuild", "戻る":"Back", "色を選択":"Choose Color",
       "編集":"Edit", "複製":"Duplicate", "項目export":"Item Export", "項目":"Item", "お気に入り登録":"Favorite", "利用場所の登録":"Register Location", "Tag追加":"Add Tag"
     };
 
     const EN_HELP = {
-      "表示やタブ、データの保存・読込など、ここ❗️全体の設定を行います。":"Configure CoCo!, including appearance, tabs, backup, and restore.",
+      "表示やタブ、データの保存・読込など、CoCo!全体の設定を行います。":"Configure CoCo!, including appearance, tabs, backup, and restore.",
       "新しいQRコード、バーコード、アプリ、Webページなどを登録します。":"Register a new QR code, barcode, app, Web page, or memo.",
       "⭐️を付けた項目だけを表示します。よく使う項目や、今日使う予定の項目をまとめておくと便利です。":"Shows only starred items. Use it for frequently used items or things you plan to use today.",
       "現在地の近くに利用場所を登録してある項目を表示します。現在地を更新したいときは📍をダブルタップします。":"Shows items with registered locations near your current position. Double-tap 📍 to update your location.",
       "登録した項目を名前やメモから検索します。":"Search registered items by name or memo.",
       "表示するTagタブの追加・名前・色・並び順を設定します。":"Add Tag tabs and set their names, colors, and order.",
       "端末の表示設定に合わせて、ライト／ダーク表示を自動で切り替えます。":"Automatically follows the device light/dark appearance.",
-      "ここ❗️を常に明るい配色で表示します。":"Always use the light appearance.",
-      "ここ❗️を常に暗い配色で表示します。":"Always use the dark appearance.",
+      "CoCo!を常に明るい配色で表示します。":"Always use the light appearance.",
+      "CoCo!を常に暗い配色で表示します。":"Always use the dark appearance.",
       "登録した項目やTag、設定などをバックアップファイルとして保存します。":"Save items, Tags, and settings to a backup file.",
-      "保存してあるバックアップファイルを読み込み、ここ❗️のデータを復元します。現在のデータは置き換えられます。":"Restore CoCo! from a backup file. Current data will be replaced.",
-      "登録した項目やTag、表示設定を削除し、ここ❗️を初めて起動したときの状態に戻します。":"Delete registered items, Tags, and display settings and return CoCo! to its initial state.",
+      "保存してあるバックアップファイルを読み込み、CoCo!のデータを復元します。現在のデータは置き換えられます。":"Restore CoCo! from a backup file. Current data will be replaced.",
+      "登録した項目やTag、表示設定を削除し、CoCo!を初めて起動したときの状態に戻します。":"Delete registered items, Tags, and display settings and return CoCo! to its initial state.",
       "新しいTagを追加します。1つの項目には複数のTagを付けられます。":"Add a new Tag. One item can have multiple Tags.",
       "タップすると登録したアプリ、Webページ、QRコード、バーコード、メモなどをすぐに開きます。右側の≡をタップすると「編集」「複製」「項目export」「削除」を選べ、上下にドラッグすると表示順を変更できます。":"Tap to open the registered app, Web page, QR code, barcode, or memo.\n\nDouble-tap to choose Edit, Duplicate, Item Export, or Delete. Drag ≡ on the right to reorder.",
       "タップすると、この項目のお気に入り登録／解除を切り替えます。":"Tap to add or remove this item from Favorites.",
@@ -666,18 +666,18 @@
     };
     const EN_PLACEHOLDER = {"項目名を検索":"Search items", "例：○○クリニック":"e.g. Example Clinic", "検索にも使うメモを入力":"Enter a memo (also searchable)", "文字列または番号":"Text or number", "店名・施設名・住所を検索":"Search place, facility, or address"};
     const ZH_TEXT = {
-      "ここ❗️":"CoCo!", "ここで使うもの、すぐここに。":"这里需要的，就在这里。", "設定":"设置", "閉じる":"关闭", "追加":"添加", "タブ(Tag)":"标签页（Tag）", "タブ(Tag)設定":"标签页（Tag）设置", "言語 / Language":"语言 / Language", "レイアウト":"外观", "自動":"自动", "ライト":"浅色", "ダーク":"深色", "データ保存・読み込み":"数据备份与恢复", "登録データをJSON形式で保存・復元します。":"以 JSON 文件备份和恢复已登记的数据。", "ファイルに保存":"导出到文件", "ファイルから読み込み":"从文件导入", "データを初期化":"重置数据", "読み込みは全データを置き換えます。先に保存してください。":"导入会替换当前全部数据，请先导出备份。",
+      "CoCo!":"CoCo!", "ココで使うもの、すぐCoCoに。":"这里需要的，就在这里。", "設定":"设置", "閉じる":"关闭", "追加":"添加", "タブ(Tag)":"标签页（Tag）", "タブ(Tag)設定":"标签页（Tag）设置", "言語 / Language":"语言 / Language", "レイアウト":"外观", "自動":"自动", "ライト":"浅色", "ダーク":"深色", "データ保存・読み込み":"数据备份与恢复", "登録データをJSON形式で保存・復元します。":"以 JSON 文件备份和恢复已登记的数据。", "ファイルに保存":"导出到文件", "ファイルから読み込み":"从文件导入", "データを初期化":"重置数据", "読み込みは全データを置き換えます。先に保存してください。":"导入会替换当前全部数据，请先导出备份。",
       "保存":"保存", "名称・色・並び順を設定します。「:」「：」の前までをタブに表示（区切りなしは先頭1文字）。Tagを削除しても項目は残ります。":"可设置名称、颜色和顺序。标签页显示“:”或“：”前的文字；没有分隔符时显示首字符。删除 Tag 不会删除 项目。", "お気に入り":"收藏", "現在地":"附近", "検索":"搜索", "タグ無し":"无标签", "＋ Tag追加":"＋ 添加 Tag", "項目を追加":"添加 项目", "項目を編集":"编辑 项目", "キャンセル":"取消", "表示名":"显示名称", "コードを読み取る":"扫描代码", "画像から読み取る":"从图片扫描", "カメラで読み取る":"用相机扫描", "公式アプリを登録":"登记官方应用", "認識":"识别结果", "QRコード／主要バーコードを自動判定します。":"自动识别二维码及常见条形码格式。", "手入力・詳細設定":"手动输入 / 高级设置", "詳細設定を隠す":"收起高级设置", "動作":"操作类型", "バーコード形式":"条形码格式", "コード内容":"代码内容", "Appleショートカットの初回設定":"首次设置 Apple 快捷指令", "作成するショートカット名":"要创建的快捷指令名称", "名前をコピー":"复制名称", "作成を開始":"开始设置", "起動テスト":"测试启动", "初回のみ、iOSからアプリ起動の許可を求められる場合があります。継続して使う場合は「常に許可」を選ぶと、次回以降スムーズに起動できます。":"首次使用时，iOS 可能会询问是否允许启动应用。若要长期使用，选择“始终允许”可让以后启动更顺畅。", "メモ":"备注", "有効期間":"有效期", "毎日":"每天", "特定の日付":"指定日期", "📍タブの候補になるのは、「毎日」または今日の日付に一致する項目だけです。":"📍标签页只显示设为“每天”或日期与今天一致的 ID。", "Tag（複数選択可）":"Tag（可多选）", "位置情報":"使用地点", "現在地を追加":"添加当前位置", "地図":"地图", "ボタン色":"按钮颜色", "この項目を削除":"删除此 项目", "地図から位置を追加":"从地图添加地点", "この位置を追加":"添加此位置", "地点を選択してください。":"请选择地点。", "再構成":"重新生成", "戻る":"返回", "色を選択":"选择颜色", "編集":"编辑", "複製":"复制项目", "項目export":"导出项目", "項目":"项目", "お気に入り登録":"收藏", "利用場所の登録":"登记使用地点", "Tag追加":"添加 Tag", "削除":"删除", "現在地向け":"附近", "項目追加":"添加 ID", "登録済みコードです。再読み取りすると置き換わります。":"已登记代码。重新扫描会替换现有内容。", "位置情報は未登録です。":"尚未登记使用地点。", "取得中…":"正在获取…", "検索中…":"正在搜索…", "カメラを停止":"停止相机", "カメラで読み取る":"用相机扫描", "認識しました":"识别成功", "画像を解析しています…":"正在分析图片…", "地点名を保存":"保存地点名称", "この地点を削除":"删除此地点", "地図の検索":"地图搜索", "タブの色":"标签页颜色", "お気に入りから外す":"取消收藏", "お気に入りに追加":"添加到收藏", "ドラッグして並び替え":"拖动排序"
     };
     const ZH_HELP = {
-      "表示やタブ、データの保存・読込など、ここ❗️全体の設定を行います。":"设置 CoCo! 的显示、标签页以及数据备份/恢复等。",
+      "表示やタブ、データの保存・読込など、CoCo!全体の設定を行います。":"设置 CoCo! 的显示、标签页以及数据备份/恢复等。",
       "新しいQRコード、バーコード、アプリ、Webページなどを登録します。":"登记新的二维码、条形码、应用、网页或备注。",
       "⭐️を付けた項目だけを表示します。よく使う項目や、今日使う予定の項目をまとめておくと便利です。":"只显示已收藏的项目。可将常用项目或今天要用的项目集中在这里。",
       "現在地の近くに利用場所を登録してある項目を表示します。現在地を更新したいときは📍をダブルタップします。":"显示已登记使用地点且位于当前位置附近的项目。要更新当前位置，请双击 📍。",
       "登録した項目を名前やメモから検索します。":"按名称或备注搜索已登记项目。",
       "表示するTagタブの追加・名前・色・並び順を設定します。":"添加 Tag 标签页，并设置名称、颜色和顺序。",
-      "端末の表示設定に合わせて、ライト／ダーク表示を自動で切り替えます。":"跟随设备设置自动切换浅色/深色外观。", "ここ❗️を常に明るい配色で表示します。":"始终使用浅色外观。", "ここ❗️を常に暗い配色で表示します。":"始终使用深色外观。",
-      "登録した項目やTag、設定などをバックアップファイルとして保存します。":"将 项目、Tag 和设置保存为备份文件。", "保存してあるバックアップファイルを読み込み、ここ❗️のデータを復元します。現在のデータは置き換えられます。":"读取备份文件并恢复 CoCo! 数据。当前数据将被替换。", "登録した項目やTag、表示設定を削除し、ここ❗️を初めて起動したときの状態に戻します。":"删除已登记的 项目、Tag 和显示设置，恢复到首次启动状态。", "新しいTagを追加します。1つの項目には複数のTagを付けられます。":"添加新的 Tag。一个 项目可以添加多个 Tag。",
+      "端末の表示設定に合わせて、ライト／ダーク表示を自動で切り替えます。":"跟随设备设置自动切换浅色/深色外观。", "CoCo!を常に明るい配色で表示します。":"始终使用浅色外观。", "CoCo!を常に暗い配色で表示します。":"始终使用深色外观。",
+      "登録した項目やTag、設定などをバックアップファイルとして保存します。":"将 项目、Tag 和设置保存为备份文件。", "保存してあるバックアップファイルを読み込み、CoCo!のデータを復元します。現在のデータは置き換えられます。":"读取备份文件并恢复 CoCo! 数据。当前数据将被替换。", "登録した項目やTag、表示設定を削除し、CoCo!を初めて起動したときの状態に戻します。":"删除已登记的 项目、Tag 和显示设置，恢复到首次启动状态。", "新しいTagを追加します。1つの項目には複数のTagを付けられます。":"添加新的 Tag。一个 项目可以添加多个 Tag。",
       "タップすると登録したアプリ、Webページ、QRコード、バーコード、メモなどをすぐに開きます。右側の≡をタップすると「編集」「複製」「項目export」「削除」を選べ、上下にドラッグすると表示順を変更できます。":"点击可打开已登记的应用、网页、二维码、条形码或备注。\n\n双击可选择“编辑”“复制项目”“导出项目”或“删除”。上下拖动右侧 ≡ 可调整顺序。", "タップすると、この項目のお気に入り登録／解除を切り替えます。":"点击可收藏或取消收藏此项目。", "現在地を、この項目を使う場所として登録します。登録した場所の近くでは📍タブから見つけやすくなります。":"将当前位置登记为此项目的使用地点。到达附近时，可在 📍 标签页快速找到。", "登録してあるメモを画面に表示します。":"显示已保存的备注。", "この項目の種類を表示します。":"显示此项目的类型。", "登録してあるバーコードを画面に表示します。":"显示已保存的条形码。", "登録してあるQRコードを画面に表示します。":"显示已保存的二维码。", "登録したWebページをブラウザで開きます。":"在浏览器中打开已登记的网页。", "ショートカットを使って、対応するアプリを起動します。":"通过 Apple 快捷指令启动对应应用。", "URLスキームを使って、対応するアプリを直接起動します。":"通过 URL Scheme 直接启动对应应用。"
     };
     const ZH_PLACEHOLDER = {"項目名を検索":"搜索 项目", "例：○○クリニック":"例如：○○诊所", "検索にも使うメモを入力":"输入备注（也可用于搜索）", "文字列または番号":"文本或编号", "店名・施設名・住所を検索":"搜索店名、设施名或地址"};
@@ -702,13 +702,13 @@
     Object.assign(EN_HELP, {
       "写真や保存画像に含まれるQRコード／バーコードを読み取って登録します。":"Scan a QR code or barcode from a photo or saved image and register it.",
       "カメラでQRコード／バーコードを読み取って登録します。":"Scan a QR code or barcode with the camera and register it.",
-      "QRコードなどをここ❗️に保存せず、必要なときに公式アプリを起動する項目を登録します。":"Register an item that launches the official app when needed instead of storing its QR code in CoCo!.",
+      "QRコードなどをCoCo!に保存せず、必要なときに公式アプリを起動する項目を登録します。":"Register an item that launches the official app when needed instead of storing its QR code in CoCo!.",
       "コード内容や種類などを手入力・確認するための詳細設定を表示／非表示にします。":"Show or hide advanced settings for manually entering and checking the code content and type.",
       "ショートカット作成に使う名前をクリップボードへコピーします。":"Copy the name used to create the Shortcut to the clipboard.", "Appleショートカットの作成を開始します。":"Start creating an Apple Shortcut.", "登録したショートカットから目的のアプリが起動するか確認します。":"Check whether the registered Shortcut launches the intended app.",
-      "現在地を、この項目を利用する場所として追加します。":"Add your current position as a place where this item is used.", "地図から、この項目を利用する場所を選んで追加します。":"Choose and add a place where this item is used from the map.", "この項目を一覧に表示するときのボタン色を変更します。":"Change the button color used for this item in the list.", "この項目をここ❗️から削除します。":"Delete this item from CoCo!.", "地名や施設名などを検索して、登録する位置を探します。":"Search for a place or facility to find a location to register.", "地図で選択している位置を、この項目の利用場所として追加します。":"Add the selected map position as a place where this item is used.", "読み取った内容からQRコードを新しく生成して表示します。元のQRパターンとは異なる場合があります。":"Generate and display a new QR code from the decoded content. Its pattern may differ from the original QR code.", "お気に入りタブの表示色を変更します。":"Change the Favorites tab color.", "現在地タブの表示色を変更します。":"Change the Nearby tab color.", "検索タブの表示色を変更します。":"Change the Search tab color.", "タグ無しタブの表示色を変更します。":"Change the Untagged tab color.", "まだタグが付いていない項目を表示します。":"Shows items that do not have any Tags yet."
+      "現在地を、この項目を利用する場所として追加します。":"Add your current position as a place where this item is used.", "地図から、この項目を利用する場所を選んで追加します。":"Choose and add a place where this item is used from the map.", "この項目を一覧に表示するときのボタン色を変更します。":"Change the button color used for this item in the list.", "この項目をCoCo!から削除します。":"Delete this item from CoCo!.", "地名や施設名などを検索して、登録する位置を探します。":"Search for a place or facility to find a location to register.", "地図で選択している位置を、この項目の利用場所として追加します。":"Add the selected map position as a place where this item is used.", "読み取った内容からQRコードを新しく生成して表示します。元のQRパターンとは異なる場合があります。":"Generate and display a new QR code from the decoded content. Its pattern may differ from the original QR code.", "お気に入りタブの表示色を変更します。":"Change the Favorites tab color.", "現在地タブの表示色を変更します。":"Change the Nearby tab color.", "検索タブの表示色を変更します。":"Change the Search tab color.", "タグ無しタブの表示色を変更します。":"Change the Untagged tab color.", "まだタグが付いていない項目を表示します。":"Shows items that do not have any Tags yet."
     });
     Object.assign(ZH_HELP, {
-      "写真や保存画像に含まれるQRコード／バーコードを読み取って登録します。":"从照片或已保存的图片中扫描二维码/条形码并登记。", "カメラでQRコード／バーコードを読み取って登録します。":"使用相机扫描二维码/条形码并登记。", "QRコードなどをここ❗️に保存せず、必要なときに公式アプリを起動する項目を登録します。":"登记一个在需要时启动官方应用的项目，而不在 CoCo! 中保存二维码等内容。", "コード内容や種類などを手入力・確認するための詳細設定を表示／非表示にします。":"显示或隐藏高级设置，用于手动输入和确认代码内容、类型等。", "ショートカット作成に使う名前をクリップボードへコピーします。":"将创建快捷指令时使用的名称复制到剪贴板。", "Appleショートカットの作成を開始します。":"开始创建 Apple 快捷指令。", "登録したショートカットから目的のアプリが起動するか確認します。":"确认已登记的快捷指令能否启动目标应用。", "現在地を、この項目を利用する場所として追加します。":"将当前位置添加为使用此 项目的地点。", "地図から、この項目を利用する場所を選んで追加します。":"从地图中选择并添加使用此 项目的地点。", "この項目を一覧に表示するときのボタン色を変更します。":"更改此 项目在列表中的按钮颜色。", "この項目をここ❗️から削除します。":"从 CoCo! 中删除此 项目。", "地名や施設名などを検索して、登録する位置を探します。":"搜索地名或设施名称，查找要登记的位置。", "地図で選択している位置を、この項目の利用場所として追加します。":"将地图中选中的位置添加为此 项目的使用地点。", "読み取った内容からQRコードを新しく生成して表示します。元のQRパターンとは異なる場合があります。":"根据识别出的内容重新生成并显示二维码。图案可能与原二维码不同。", "お気に入りタブの表示色を変更します。":"更改“收藏”标签页的颜色。", "現在地タブの表示色を変更します。":"更改“附近”标签页的颜色。", "検索タブの表示色を変更します。":"更改“搜索”标签页的颜色。", "タグ無しタブの表示色を変更します。":"更改“无标签”标签页的颜色。", "まだタグが付いていない項目を表示します。":"显示尚未添加任何 Tag 的项目。"
+      "写真や保存画像に含まれるQRコード／バーコードを読み取って登録します。":"从照片或已保存的图片中扫描二维码/条形码并登记。", "カメラでQRコード／バーコードを読み取って登録します。":"使用相机扫描二维码/条形码并登记。", "QRコードなどをCoCo!に保存せず、必要なときに公式アプリを起動する項目を登録します。":"登记一个在需要时启动官方应用的项目，而不在 CoCo! 中保存二维码等内容。", "コード内容や種類などを手入力・確認するための詳細設定を表示／非表示にします。":"显示或隐藏高级设置，用于手动输入和确认代码内容、类型等。", "ショートカット作成に使う名前をクリップボードへコピーします。":"将创建快捷指令时使用的名称复制到剪贴板。", "Appleショートカットの作成を開始します。":"开始创建 Apple 快捷指令。", "登録したショートカットから目的のアプリが起動するか確認します。":"确认已登记的快捷指令能否启动目标应用。", "現在地を、この項目を利用する場所として追加します。":"将当前位置添加为使用此 项目的地点。", "地図から、この項目を利用する場所を選んで追加します。":"从地图中选择并添加使用此 项目的地点。", "この項目を一覧に表示するときのボタン色を変更します。":"更改此 项目在列表中的按钮颜色。", "この項目をCoCo!から削除します。":"从 CoCo! 中删除此 项目。", "地名や施設名などを検索して、登録する位置を探します。":"搜索地名或设施名称，查找要登记的位置。", "地図で選択している位置を、この項目の利用場所として追加します。":"将地图中选中的位置添加为此 项目的使用地点。", "読み取った内容からQRコードを新しく生成して表示します。元のQRパターンとは異なる場合があります。":"根据识别出的内容重新生成并显示二维码。图案可能与原二维码不同。", "お気に入りタブの表示色を変更します。":"更改“收藏”标签页的颜色。", "現在地タブの表示色を変更します。":"更改“附近”标签页的颜色。", "検索タブの表示色を変更します。":"更改“搜索”标签页的颜色。", "タグ無しタブの表示色を変更します。":"更改“无标签”标签页的颜色。", "まだタグが付いていない項目を表示します。":"显示尚未添加任何 Tag 的项目。"
     });
 
     Object.assign(EN_TEXT, {
@@ -717,7 +717,7 @@
       "項目データを読み取りました":"Item Data Scanned", "位置情報だけ追加":"Add Locations Only", "項目データを置き換え":"Replace Item Data",
       "取り込み方法を選んでください。":"Choose how to import this item.", "地図を読み込めませんでした。通信状態を確認してください。":"Could not load the map. Check your connection.",
       "この地図の周辺では見つかりませんでした。地図を目的地付近へ移動・拡大して再検索してください。":"Nothing was found in this map area. Move or zoom the map near your destination and search again.",
-      "検索できませんでした。通信状態を確認してください。":"Search failed. Check your connection.", "ここ❗️ 項目データ":"CoCo! Item Data"
+      "検索できませんでした。通信状態を確認してください。":"Search failed. Check your connection.", "CoCo! 項目データ":"CoCo! Item Data"
     });
     Object.assign(ZH_TEXT, {
       "ここ半径":"附近半径",
@@ -725,7 +725,7 @@
       "項目データを読み取りました":"已读取项目数据", "位置情報だけ追加":"仅添加位置信息", "項目データを置き換え":"替换项目数据",
       "取り込み方法を選んでください。":"请选择导入方式。", "地図を読み込めませんでした。通信状態を確認してください。":"无法加载地图，请检查网络连接。",
       "この地図の周辺では見つかりませんでした。地図を目的地付近へ移動・拡大して再検索してください。":"在当前地图范围内未找到结果。请将地图移动或缩放到目的地附近后重新搜索。",
-      "検索できませんでした。通信状態を確認してください。":"搜索失败，请检查网络连接。", "ここ❗️ 項目データ":"CoCo! 项目数据"
+      "検索できませんでした。通信状態を確認してください。":"搜索失败，请检查网络连接。", "CoCo! 項目データ":"CoCo! 项目数据"
     });
 
     function currentLanguage(){ return settings?.language === "en" ? "en" : settings?.language === "zh" ? "zh" : "ja"; }
@@ -803,12 +803,12 @@
       refreshRelease();
       const lang=currentLanguage();
       const appTitle=document.querySelector("header h1");
-      if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
+      if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.76";
-      document.title=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
+      if(headerVersion) headerVersion.textContent="v2.77";
+      document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
-      if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
+      if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
     }
 
     let settings = loadSettings();
@@ -1441,7 +1441,7 @@
       const built=await buildItemExportQr(item);
       if(!built){ alert("項目データがCoCoマーク付きQR Version 40に安全に収まりません。メモや位置情報を減らしてから再度お試しください。"); return; }
       codeView.classList.remove("memo-view"); codeArea.classList.remove("hidden");
-      codeTitle.textContent=tr(`項目export：${item.name}`,`Item Export: ${item.name}`,`导出项目：${item.name}`); codeText.textContent=tr("ここ❗️ 項目データ","CoCo! Item Data","CoCo! 项目数据"); codeVerify.textContent="";
+      codeTitle.textContent=tr(`項目export：${item.name}`,`Item Export: ${item.name}`,`导出项目：${item.name}`); codeText.textContent=tr("CoCo! 項目データ","CoCo! Item Data","CoCo! 项目数据"); codeVerify.textContent="";
       qrcodeEl.innerHTML=""; barcode.innerHTML=""; qrcodeEl.classList.remove("hidden"); barcode.classList.add("hidden"); reconstructBtn.classList.add("hidden"); activeQrItem=null; showingReconstructed=false;
       const rendered=renderZxingQrSymbol(built.qr.symbol,Math.min(window.innerWidth*0.92,760),true);
       qrcodeEl.appendChild(rendered.canvas);
@@ -1529,7 +1529,7 @@
           return true;
         }
       }else{
-        const ok=await appConfirm(tr(`ここ❗️の項目データを読み取りました。\n\n名称：${raw.name}\n種類：${typeLabel({type})}\n位置情報：${locCount}件\n\nこの項目を取り込みますか？`,`CoCo! item data was scanned.\n\nName: ${raw.name}\nType: ${typeLabel({type})}\nLocations: ${locCount}\n\nImport this item?`,`已读取 CoCo! 项目数据。\n\n名称：${raw.name}\n类型：${typeLabel({type})}\n位置信息：${locCount} 条\n\n要导入此项目吗？`));
+        const ok=await appConfirm(tr(`CoCo!の項目データを読み取りました。\n\n名称：${raw.name}\n種類：${typeLabel({type})}\n位置情報：${locCount}件\n\nこの項目を取り込みますか？`,`CoCo! item data was scanned.\n\nName: ${raw.name}\nType: ${typeLabel({type})}\nLocations: ${locCount}\n\nImport this item?`,`已读取 CoCo! 项目数据。\n\n名称：${raw.name}\n类型：${typeLabel({type})}\n位置信息：${locCount} 条\n\n要导入此项目吗？`));
         if(!ok)return true;
       }
       nameInput.value=String(raw.name||"");
@@ -1587,7 +1587,7 @@
     // ≡メニュー：キャンセル以外は長押しで機能説明を表示する。
     wireHelpLongPress(contextMenu.querySelector('[data-action="settings"]'),"編集","この項目の表示名、動作、Tag、位置情報、ボタン色などを編集します。");
     wireHelpLongPress(contextMenu.querySelector('[data-action="duplicate"]'),"複製","この項目を複製し、同じ設定を持つ新しい項目を作ります。");
-    wireHelpLongPress(contextMenu.querySelector('[data-action="item-export"]'),"項目export","この項目を、別の端末やここ❗️へ受け渡せるQRコードとして表示します。");
+    wireHelpLongPress(contextMenu.querySelector('[data-action="item-export"]'),"項目export","この項目を、別の端末やCoCo!へ受け渡せるQRコードとして表示します。");
     wireHelpLongPress(contextMenu.querySelector('[data-action="delete"]'),"削除","この項目を削除します。実行前に確認画面を表示します。");
 
     function renderList(targetList, shown) {
@@ -1839,7 +1839,7 @@
       const d = new Date();
       const stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
       a.href = url;
-      a.download = `${currentLanguage()==="ja" ? "ここ❗️" : "CoCo!"}_backup_${stamp}.json`;
+      a.download = `${currentLanguage()==="ja" ? "CoCo!" : "CoCo!"}_backup_${stamp}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2318,7 +2318,7 @@
       if (!w || !h || w !== h || !data || data.length !== w * h) return null;
       if (expected && w !== expected) return null;
 
-      // jsQR の BitMatrix は decode 用には正しいが、ここ❗️の描画座標として
+      // jsQR の BitMatrix は decode 用には正しいが、CoCo!の描画座標として
       // そのまま row/column 解釈すると「90°回転＋鏡像」に見えるケースがある。
       // これは正方行列の転置に相当するため、セル値を変更せず x/y 軸だけ入れ替える。
       const rawBits = new Array(data.length);
@@ -2662,7 +2662,7 @@
         if(!result) throw new Error("not found");
         const mapped=mapScanFormat(result.format || result.symbology || "");
         if(mapped.type==="qr"){
-          if(await importScannedItem(result.text)){ setScanStatus("ここ❗️の項目データを認識しました。"); return; }
+          if(await importScannedItem(result.text)){ setScanStatus("CoCo!の項目データを認識しました。"); return; }
           const imageData=await imageDataFromFile(file);
           const qr=decodeQrDetailFromZxing(imageData,result,"image");
           if(qr && qr.text===result.text){
@@ -3055,7 +3055,7 @@
     validityTypeInput.addEventListener("change", () => { validDateInput.classList.toggle("hidden", validityTypeInput.value !== "date"); });
     searchInput.addEventListener("input", () => { searchQuery=searchInput.value; render(); });
 
-    wireHelpLongPress(dataBtn,"設定","表示やタブ、データの保存・読込など、ここ❗️全体の設定を行います。");
+    wireHelpLongPress(dataBtn,"設定","表示やタブ、データの保存・読込など、CoCo!全体の設定を行います。");
     wireHelpLongPress(addBtn,"項目追加","新しいQRコード、バーコード、アプリ、Webページなどを登録します。");
     wireHelpLongPress(tabBar.querySelector('[data-tab="star"]'),"お気に入り","⭐️を付けた項目だけを表示します。よく使う項目や、今日使う予定の項目をまとめておくと便利です。");
     wireHelpLongPress(tabBar.querySelector('[data-tab="location"]'),"現在地向け","現在地の近くに利用場所を登録してある項目を表示します。現在地を更新したいときは📍をダブルタップします。");
@@ -3064,11 +3064,11 @@
     // 設定・登録画面：意味が自明な「保存／戻る／キャンセル／閉じる」は説明対象外。
     wireHelpLongPress(openTabSettingsBtn,"タブ(Tag)設定","表示するTagタブの追加・名前・色・並び順を設定します。");
     wireHelpLongPress(layoutAutoBtn,"自動","端末の表示設定に合わせて、ライト／ダーク表示を自動で切り替えます。");
-    wireHelpLongPress(layoutLightBtn,"ライト","ここ❗️を常に明るい配色で表示します。");
-    wireHelpLongPress(layoutDarkBtn,"ダーク","ここ❗️を常に暗い配色で表示します。");
+    wireHelpLongPress(layoutLightBtn,"ライト","CoCo!を常に明るい配色で表示します。");
+    wireHelpLongPress(layoutDarkBtn,"ダーク","CoCo!を常に暗い配色で表示します。");
     wireHelpLongPress(exportBtn,"ファイルに保存","登録した項目やTag、設定などをバックアップファイルとして保存します。");
-    wireHelpLongPress(importBtn,"ファイルから読み込み","保存してあるバックアップファイルを読み込み、ここ❗️のデータを復元します。現在のデータは置き換えられます。");
-    wireHelpLongPress(resetDataBtn,"データを初期化","登録した項目やTag、表示設定を削除し、ここ❗️を初めて起動したときの状態に戻します。");
+    wireHelpLongPress(importBtn,"ファイルから読み込み","保存してあるバックアップファイルを読み込み、CoCo!のデータを復元します。現在のデータは置き換えられます。");
+    wireHelpLongPress(resetDataBtn,"データを初期化","登録した項目やTag、表示設定を削除し、CoCo!を初めて起動したときの状態に戻します。");
     wireHelpLongPress(addGroupBtn,"Tag追加","新しいTagを追加します。1つの項目には複数のTagを付けられます。");
     wireHelpLongPress(imageScanBtn,"画像から読み取る","写真や保存画像に含まれるQRコード／バーコードを読み取って登録します。");
     wireHelpLongPress(cameraScanBtn,"カメラで読み取る","カメラでQRコード／バーコードを読み取って登録します。");
@@ -3336,7 +3336,7 @@
       }
     });
 
-    const RELEASE="2.76";
+    const RELEASE="2.77";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
