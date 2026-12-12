@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ここ❗️">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.75">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.75">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.75">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.76">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.76">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.76">
   <title>ここ❗️</title>
   <style>
     :root {
@@ -100,6 +100,9 @@
     #dataBtn { font-size: 25px; line-height: 1; }
     .btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 11px; padding: 8px 11px; min-height: 40px; cursor: pointer; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
+    #releaseUpdate { display:block; margin-top:10px; }
+    #releaseUpdate:disabled { background:var(--card); border-color:var(--line); color:var(--text); opacity:.45; cursor:default; }
+    #storageTitle { display:block; margin-top:16px; }
     .btn.danger { color: var(--danger); }
     .list { display: grid; gap: 3px; }
     .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 16px; padding: 28px 18px; text-align: center; color: var(--muted); }
@@ -242,7 +245,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.75 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.76 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -252,7 +255,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>ここ❗️</h1><span class="header-version">v2.75</span></div>
+        <div class="title-row"><h1>ここ❗️</h1><span class="header-version">v2.76</span></div>
         <div class="sub">ここで使うもの、すぐここに。</div>
       </div>
       <div class="toolbar">
@@ -281,7 +284,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.75 — Manual updates / persistent storage.
+        v2.76 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -802,7 +805,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.75";
+      if(headerVersion) headerVersion.textContent="v2.76";
       document.title=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"ここ❗️":lang==="zh"?"CoCo!":"CoCo!";
@@ -3333,7 +3336,7 @@
       }
     });
 
-    const RELEASE="2.75";
+    const RELEASE="2.76";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
