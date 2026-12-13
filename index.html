@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.82">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.82">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.82">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.83">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.83">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.83">
   <title>CoCo!</title>
   <style>
     :root {
@@ -171,6 +171,7 @@
     body.dark-theme .memo-view #memoFilter, body.dark-theme .memo-view #memoStyle { background:var(--card); color:var(--text); border-color:var(--line); }
     .memo-line .memo-strike { text-decoration:line-through; text-decoration-style:double; opacity:.55; }
     .memo-line .memo-blank { visibility:hidden; }
+    .memo-view .code-title, .memo-view .code-text, .memo-view .code-text *, #memoEditorTitle, #memoPreviewLabel, .help-panel h2, .help-panel p { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     .memo-empty { text-align:center; padding:12px 0; }
     #memoPreview { display:block; width:100%; text-align:left; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; }
     #memoPreview { height:calc(5.8em + 22px); overflow:auto; overscroll-behavior:contain; cursor:default; touch-action:pan-y; }
@@ -276,7 +277,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.82 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.83 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -286,7 +287,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.82</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.83</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -315,7 +316,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.82 — Manual updates / persistent storage.
+        v2.83 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -851,7 +852,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.82";
+      if(headerVersion) headerVersion.textContent="v2.83";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -3042,13 +3043,13 @@
         }
         codeText.replaceChildren(grid); codeText.scrollTop=scroll;
       }
-      function control(text,label,fn){const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.i18nSkip="true";b.textContent=text;b.setAttribute("aria-label",label);b.onclick=fn;tools.append(b);return b;}
+      function control(text,label,fn,help){const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.i18nSkip="true";b.textContent=text;b.setAttribute("aria-label",label);b.onclick=fn;wireHelpLongPress(b,label,help);tools.append(b);return b;}
       function adjust(key,delta,min,max){const old=settings[key];settings[key]=Math.max(min,Math.min(max,old+delta));if(!saveSettings())settings[key]=old;draw();}
-      control("A−",tr("文字を小さく","Smaller text","缩小文字"),()=>adjust("memoFont",-2,12,32));
-      control("A＋",tr("文字を大きく","Larger text","放大文字"),()=>adjust("memoFont",2,12,32));
-      control("↕︎−",tr("行間を狭く","Less spacing","缩小行距"),()=>adjust("memoGap",-4,0,28));
-      control("↕︎＋",tr("行間を広く","More spacing","增大行距"),()=>adjust("memoGap",4,0,28));
-      const toggle=control("",tr("段組み切替","Switch columns","切换分栏"),()=>{const old=item.memoColumns;item.memoColumns=old===2?1:2;if(!saveItems())item.memoColumns=old;updateToggle();draw();});
+      control("A−",tr("文字を小さく","Smaller text","缩小文字"),()=>adjust("memoFont",-2,12,32),()=>tr("文字サイズを小さくします。","Decreases text size.","缩小文字大小。"));
+      control("A＋",tr("文字を大きく","Larger text","放大文字"),()=>adjust("memoFont",2,12,32),()=>tr("文字サイズを大きくします。","Increases text size.","增大文字大小。"));
+      control("↕︎−",tr("行間を狭く","Less spacing","缩小行距"),()=>adjust("memoGap",-4,0,28),()=>tr("項目間の間隔を狭くします。","Decreases spacing between items.","缩小项目间距。"));
+      control("↕︎＋",tr("行間を広く","More spacing","增大行距"),()=>adjust("memoGap",4,0,28),()=>tr("項目間の間隔を広くします。","Increases spacing between items.","增大项目间距。"));
+      const toggle=control("",tr("段組み切替","Switch columns","切换分栏"),()=>{const old=item.memoColumns;item.memoColumns=old===2?1:2;if(!saveItems())item.memoColumns=old;updateToggle();draw();},()=>tr("1段と2段の表示を切り替えます。","Switches between one and two columns.","切换单栏和双栏。"));
       function updateToggle(){const n=item.memoColumns===2?2:1;toggle.textContent=tr(`${n}段`,`${n} col`,`${n}栏`);}
       updateToggle(); codeView.classList.add("show"); draw(); codeText.scrollTop=0;
     }
@@ -3193,7 +3194,13 @@
     validityTypeInput.addEventListener("change", () => { validDateInput.classList.toggle("hidden", validityTypeInput.value !== "date"); });
     searchInput.addEventListener("input", () => { searchQuery=searchInput.value; render(); });
 
-    wireHelpLongPress(dataBtn,"設定","表示やタブ、データの保存・読込など、CoCo!全体の設定を行います。");
+    wireHelpLongPress(dataBtn,"設定",()=>tr("表示やタブ、データの保存・読込など、CoCo!全体の設定を行います。赤枠は新しいバージョンがあることを示します。","Manage display, tabs, backups and other CoCo! settings. A red border indicates an available update.","管理显示、标签、备份等 CoCo! 设置。红色边框表示有新版本。"));
+    wireHelpLongPress(document.getElementById("memoStyle"),()=>tr("完了項目の表示","Completed style","已完成项目显示"),()=>tr("通常、二重取り消し線、文字消去を切り替えます。項目の位置は変わりません。","Cycles normal, double strikethrough and blank text without moving items.","切换普通、双删除线和隐藏文字，项目位置不变。"));
+    wireHelpLongPress(document.getElementById("memoFilter"),()=>tr("表示対象","Visible items","显示项目"),()=>tr("全項目と未完了項目のみの表示を切り替えます。","Switches between all items and unchecked items only.","切换全部项目和仅未完成项目。"));
+    wireHelpLongPress(document.getElementById("memoOpen"),()=>tr("メモ編集","Edit memo","编辑备注"),()=>tr("メモ専用編集画面を開きます。","Opens the dedicated memo editor.","打开专用备注编辑界面。"));
+    wireHelpLongPress(document.getElementById("memoInsert"),()=>tr("チェックボックス挿入","Insert checkbox","插入复选框"),()=>tr("カーソルのある行の先頭にチェックボックスを挿入します。","Inserts a checkbox at the start of the current line.","在光标所在行的开头插入复选框。"));
+    wireHelpLongPress(document.getElementById("devToggle"),()=>tr("開発者用情報","Developer information","开发者信息"),()=>tr("ストレージ状態や起動時間などを表示します。","Shows storage status and startup timing.","显示存储状态和启动耗时等信息。"));
+    wireHelpLongPress(document.getElementById("releaseUpdate"),()=>tr("バージョンアップの実行","Install update","安装更新"),()=>tr("新しいバージョンへの更新を実行します。","Installs the available new version.","安装可用的新版本。"));
     wireHelpLongPress(addBtn,"項目追加","新しいQRコード、バーコード、アプリ、Webページなどを登録します。");
     wireHelpLongPress(tabBar.querySelector('[data-tab="star"]'),"お気に入り","⭐️を付けた項目だけを表示します。よく使う項目や、今日使う予定の項目をまとめておくと便利です。");
     wireHelpLongPress(tabBar.querySelector('[data-tab="location"]'),"現在地向け","現在地の近くに利用場所を登録してある項目を表示します。現在地を更新したいときは📍をダブルタップします。");
@@ -3474,7 +3481,7 @@
       }
     });
 
-    const RELEASE="2.82";
+    const RELEASE="2.83";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){

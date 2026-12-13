@@ -1,9 +1,9 @@
 {
-  "version": "2.82",
+  "version": "2.83",
   "protocol": 1,
   "files": {
-    "index.html": "6159526dbd61dacb036ae7a099f827761f3b5e71c87ff0d128256daadbaccc7a",
-    "manifest.webmanifest": "b99bc3f16d4b36be132b2d574dd837bf61ccbcd89c0838707a55c37999f5299b",
+    "index.html": "54538b723fe4d45457f42eb5e9dcf7dfcf5c4302ce14fbe6f7fab788bc2e82e7",
+    "manifest.webmanifest": "795885b58fafd23a62d1de12a7e3692686a52d834dbeb0fdc59a4add1db917d1",
     "icon-192.png": "4a02b94b7f7de70fb3608ff3badafaf127eb88c690258ea1446deb0185ca32c4",
     "icon-512.png": "c8693a93059aed75de9012e23082e597c128a327a22224bca6ffd28f7b94574a"
   }
