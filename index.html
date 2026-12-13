@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.81">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.81">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.81">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.82">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.82">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.82">
   <title>CoCo!</title>
   <style>
     :root {
@@ -163,14 +163,18 @@
     button.memo-line { appearance:none; border:0; background:none; color:inherit; font:inherit; line-height:1.4; text-align:left; width:100%; touch-action:pan-y; cursor:pointer; }
     .memo-mark { flex:none; width:1.05em; height:1.4em; }
     .memo-line span { min-width:0; flex:1; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .memo-view .code-back-wrap { flex:none; margin-top:20px; width:min(88vw,700px); gap:16px; }
-    #memoFilter { display:none; }
-    .memo-view #memoFilter { display:block; flex:1; min-width:0; min-height:56px; padding:6px 4px; font-size:clamp(12px,3.7vw,16px); background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
+    .memo-view .code-back-wrap { flex:none; margin-top:20px; width:min(88vw,700px); gap:10px; }
+    #memoFilter, #memoStyle { display:none; }
+    .memo-view #memoFilter, .memo-view #memoStyle { display:block; flex:1; min-width:0; min-height:56px; padding:6px 4px; font-size:clamp(12px,3.5vw,16px); background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
     .memo-view #memoFilter[aria-pressed="true"] { border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; }
     .memo-view #closeCodeBtn { flex:1; min-width:0; width:auto; }
+    body.dark-theme .memo-view #memoFilter, body.dark-theme .memo-view #memoStyle { background:var(--card); color:var(--text); border-color:var(--line); }
+    .memo-line .memo-strike { text-decoration:line-through; text-decoration-style:double; opacity:.55; }
+    .memo-line .memo-blank { visibility:hidden; }
     .memo-empty { text-align:center; padding:12px 0; }
     #memoPreview { display:block; width:100%; text-align:left; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; }
-    #memoPreviewText { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+    #memoPreview { height:calc(5.8em + 22px); overflow:auto; overscroll-behavior:contain; cursor:default; touch-action:pan-y; }
+    #memoPreviewText { display:block; }
     #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; }
     #memoEditor.show { display:flex; }
     #memoEditor .memo-editor-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; }
@@ -272,7 +276,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.81 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.82 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -282,7 +286,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.81</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.82</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -311,7 +315,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.81 — Manual updates / persistent storage.
+        v2.82 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -474,9 +478,9 @@
       </div>
 
       <div class="field">
-        <div style="display:flex;align-items:center;justify-content:space-between"><label for="memoPreview">メモ</label><button type="button" class="btn" id="memoOpen" data-i18n-skip="true">編集</button></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><label id="memoPreviewLabel">メモ</label><button type="button" class="btn" id="memoOpen" data-i18n-skip="true">編集</button></div>
         <textarea id="memo" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
-        <button type="button" class="btn" id="memoPreview" data-i18n-skip="true"><span id="memoPreviewText"></span></button>
+        <div class="btn" id="memoPreview" tabindex="0" role="region" aria-labelledby="memoPreviewLabel" data-i18n-skip="true"><span id="memoPreviewText"></span></div>
       </div>
 
       <div class="field">
@@ -545,7 +549,7 @@
       <div id="qrcode"></div>
       <svg id="barcode"></svg>
     </div>
-    <div class="code-back-wrap"><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
+    <div class="code-back-wrap"><button class="btn" id="memoStyle" type="button" data-i18n-skip="true"></button><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
     <div class="memo-tools" id="memoTools"></div><div class="code-text" id="codeText"></div>
     <div class="scan-status" id="codeVerify" style="text-align:center;max-width:92vw"></div>
   </div>
@@ -847,7 +851,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.81";
+      if(headerVersion) headerVersion.textContent="v2.82";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -933,8 +937,8 @@
     const memoEditor=document.getElementById("memoEditor"), memoDraft=document.getElementById("memoDraft"), memoOpen=document.getElementById("memoOpen"), memoPreview=document.getElementById("memoPreview");
     function refreshMemoPreview(){
       memoOpen.textContent=tr("編集","Edit","编辑");
-      const lines=memoInput.value.split(/\r?\n/);
-      document.getElementById("memoPreviewText").textContent=memoInput.value?lines.slice(0,4).join("\n")+(lines.length>4?" …":""):tr("メモを入力","Enter memo","输入备注");
+      document.getElementById("memoPreviewText").textContent=memoInput.value||tr("メモを入力","Enter memo","输入备注");
+      memoPreview.scrollTop=0;
     }
     function syncMemoViewport(){
       if(!memoEditor.classList.contains("show"))return;
@@ -956,7 +960,7 @@
       if(commit){memoInput.value=memoDraft.value;refreshMemoPreview();}
       memoDraft.blur(); memoEditor.classList.remove("show");memoEditor.setAttribute("aria-hidden","true");
     }
-    memoOpen.addEventListener("click",openMemoEditor);memoPreview.addEventListener("click",openMemoEditor);
+    memoOpen.addEventListener("click",openMemoEditor);
     document.getElementById("memoCancel").addEventListener("click",()=>closeMemoEditor(false));
     document.getElementById("memoConfirm").addEventListener("click",()=>closeMemoEditor(true));
     window.visualViewport?.addEventListener("resize",syncMemoViewport);window.visualViewport?.addEventListener("scroll",syncMemoViewport);window.addEventListener("resize",syncMemoViewport);
@@ -1122,7 +1126,7 @@
         tags=names.map((name,i)=>({id:`tag-${i+1}`,name:String(name||`Tag${i+1}`).slice(0,12),color:validColorName(colors[i],DEFAULT_GROUP_COLORS[i%DEFAULT_GROUP_COLORS.length])}));
       }
       const layout = raw?.layout === "dark" ? "dark" : raw?.layout === "light" ? "light" : "auto";
-      return { tags, memoFont: [12,14,16,18,20,22,24,26,28,30,32].includes(raw?.memoFont)?raw.memoFont:18, memoGap: [0,4,8,12,16,20,24,28].includes(raw?.memoGap)?raw.memoGap:8, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
+      return { tags, memoStyle: [0,1,2].includes(raw?.memoStyle)?raw.memoStyle:0, memoFont: [12,14,16,18,20,22,24,26,28,30,32].includes(raw?.memoFont)?raw.memoFont:18, memoGap: [0,4,8,12,16,20,24,28].includes(raw?.memoGap)?raw.memoGap:8, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
     }
 
     function loadSettings() {
@@ -3000,7 +3004,10 @@
       const tools=document.getElementById("memoTools"); tools.replaceChildren();
       let hideDone=false;
       const filter=document.getElementById("memoFilter");
-      function updateFilter(){filter.textContent=hideDone?tr("☐ 未完了のみ","☐ Unchecked","☐ 仅未完成"):tr("☑ 全項目表示","☑ Show all","☑ 显示全部");filter.setAttribute("aria-pressed",String(hideDone));}
+      const styleButton=document.getElementById("memoStyle");
+      function updateStyle(){styleButton.textContent=[tr("通常","Normal","普通"),tr("取消線","Strike","删除线"),tr("文字消去","Blank","隐藏文字")][settings.memoStyle];styleButton.disabled=hideDone;styleButton.setAttribute("aria-label",tr("完了項目の表示：","Completed style: ","已完成显示：")+styleButton.textContent);}
+      styleButton.onclick=()=>{const old=settings.memoStyle;settings.memoStyle=(old+1)%3;if(!saveSettings())settings.memoStyle=old;updateStyle();draw();};
+      function updateFilter(){filter.textContent=hideDone?tr("未完了","Unchecked","未完成"):tr("全項目","Show all","全部");filter.setAttribute("aria-pressed",String(hideDone));updateStyle();}
       filter.onclick=()=>{hideDone=!hideDone;updateFilter();draw();};
       updateFilter();
       function draw(){
@@ -3020,6 +3027,8 @@
             const label=document.createElement("span"); label.dataset.i18nSkip="true";
             label.textContent=match?line.slice(match[0].length).replace(/^ /,""):line||"\u00a0";
             if(match){
+              if(match[1]==="☑"){if(settings.memoStyle===1)label.classList.add("memo-strike");if(settings.memoStyle===2)label.classList.add("memo-blank");}
+              row.setAttribute("aria-label",label.textContent);
               row.type="button"; row.setAttribute("role","checkbox"); row.setAttribute("aria-checked",String(match[1]==="☑"));
               const mark=document.createElementNS("http://www.w3.org/2000/svg","svg"); mark.setAttribute("viewBox","0 0 20 26"); mark.setAttribute("class","memo-mark"); mark.setAttribute("aria-hidden","true");
               mark.innerHTML='<rect x="2" y="5" width="16" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>'+(match[1]==="☑"?'<path d="M5 13l4 4 7-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'');
@@ -3465,7 +3474,7 @@
       }
     });
 
-    const RELEASE="2.81";
+    const RELEASE="2.82";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){

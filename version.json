@@ -1,10 +1,10 @@
 {
-  "version": "2.81",
+  "version": "2.82",
   "protocol": 1,
   "files": {
-    "index.html": "88526730cf313ed47cabbf8d8746e1f1f6b2e926f9fa555df205cc623d9367a4",
-    "manifest.webmanifest": "2d344dee87951f079892a7734602f26ae5818943cbeecec6d84ed950d9adb555",
-    "icon-192.png": "1b3a79812d3cd5a1bc06d96595cbb4d6f0ca149eec6d0391d25618d663d762e4",
-    "icon-512.png": "5375063952783f271003af4845c668c3203734fdd94222b2924031b3435abf18"
+    "index.html": "6159526dbd61dacb036ae7a099f827761f3b5e71c87ff0d128256daadbaccc7a",
+    "manifest.webmanifest": "b99bc3f16d4b36be132b2d574dd837bf61ccbcd89c0838707a55c37999f5299b",
+    "icon-192.png": "4a02b94b7f7de70fb3608ff3badafaf127eb88c690258ea1446deb0185ca32c4",
+    "icon-512.png": "c8693a93059aed75de9012e23082e597c128a327a22224bca6ffd28f7b94574a"
   }
 }
