@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.84">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.84">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.84">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.85">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.85">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.85">
   <title>CoCo!</title>
   <style>
     :root {
@@ -145,7 +145,9 @@
     #barcode { max-width: 92vw; max-height: 56vh; }
     .code-text { margin-top: 18px; font-size: 16px; word-break: break-all; text-align: center; }
     .code-back-wrap { width: min(92vw, 520px); margin-top: 20px; display:flex; justify-content:center; }
-    .codeview.memo-view .code-title { order:1; width:min(88vw,700px); text-align:left; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:0; flex:none; }
+    .code-head { display:contents; }
+    .codeview.memo-view .code-head { display:flex; order:1; width:min(88vw,700px); align-items:center; gap:10px; border-bottom:1px solid var(--line); padding-bottom:10px; flex:none; }
+    .codeview.memo-view .code-title { flex:1; min-width:0; overflow-wrap:anywhere; text-align:left; margin-bottom:0; }
     .codeview.memo-view #codeArea { order:2; }
     .codeview.memo-view .code-text { order:3; width:min(88vw,700px); text-align:left; word-break:normal; }
     .codeview.memo-view .code-back-wrap { order:5; }
@@ -165,7 +167,8 @@
     .memo-line span { min-width:0; flex:1; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
     .memo-view .code-back-wrap { flex:none; margin-top:20px; width:min(88vw,700px); gap:10px; }
     #memoFilter, #memoStyle, #memoInvert { display:none; }
-    .memo-view #memoInvert { display:block; flex:0 0 48px; width:48px; height:32px; min-height:32px; padding:2px; align-self:center; font-size:12px; white-space:nowrap; background:var(--card); color:var(--muted); border-color:var(--line); box-shadow:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .memo-view #memoInvert { display:block; flex:0 0 48px; width:48px; height:28px; min-height:28px; padding:2px; align-self:center; font-size:12px; white-space:nowrap; background:var(--card); color:var(--muted); border-color:var(--line); box-shadow:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    body.dark-theme .memo-view #memoInvert { background:var(--card); color:var(--muted); border-color:var(--line); }
     .memo-view #closeCodeBtn { margin-left:6px; }
     .memo-view #memoFilter, .memo-view #memoStyle { display:block; flex:1; min-width:0; min-height:56px; padding:6px 4px; font-size:clamp(12px,3.5vw,16px); background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
     .memo-view #memoFilter[aria-pressed="true"] { border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; }
@@ -279,7 +282,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.84 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.85 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -289,7 +292,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.84</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.85</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -318,7 +321,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.84 — Manual updates / persistent storage.
+        v2.85 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -547,12 +550,12 @@
 
   <div class="codeview" id="codeView">
     <button class="btn reconstruct-corner hidden" id="reconstructBtn">再構成</button>
-    <div class="code-title" id="codeTitle"></div>
+    <div class="code-head"><div class="code-title" id="codeTitle"></div><button class="btn" id="memoInvert" type="button" data-i18n-skip="true">反転</button></div>
     <div id="codeArea">
       <div id="qrcode"></div>
       <svg id="barcode"></svg>
     </div>
-    <div class="code-back-wrap"><button class="btn" id="memoInvert" type="button" data-i18n-skip="true">☐⇄☑</button><button class="btn" id="memoStyle" type="button" data-i18n-skip="true"></button><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
+    <div class="code-back-wrap"><button class="btn" id="memoStyle" type="button" data-i18n-skip="true"></button><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
     <div class="memo-tools" id="memoTools"></div><div class="code-text" id="codeText"></div>
     <div class="scan-status" id="codeVerify" style="text-align:center;max-width:92vw"></div>
   </div>
@@ -854,7 +857,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.84";
+      if(headerVersion) headerVersion.textContent="v2.85";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -3015,6 +3018,7 @@
       const filter=document.getElementById("memoFilter");
       const styleButton=document.getElementById("memoStyle");
       const invert=document.getElementById("memoInvert");
+      invert.textContent=tr("反転","Invert","反转");
       invert.setAttribute("aria-label",tr("チェック状態を一括反転","Invert all checks","批量反转勾选状态"));
       invert.onclick=()=>{
         const old=item.memo;
@@ -3500,7 +3504,7 @@
       }
     });
 
-    const RELEASE="2.84";
+    const RELEASE="2.85";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
