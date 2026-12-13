@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.80">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.80">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.80">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.81">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.81">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.81">
   <title>CoCo!</title>
   <style>
     :root {
@@ -98,6 +98,7 @@
     .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
     .toolbar { display: flex; gap: 8px; }
     #dataBtn { font-size: 25px; line-height: 1; }
+    #dataBtn.update-available { outline:2px solid #ef4444; outline-offset:1px; }
     .btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 11px; padding: 8px 11px; min-height: 40px; cursor: pointer; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
     #releaseUpdate { display:block; margin-top:10px; }
@@ -162,7 +163,12 @@
     button.memo-line { appearance:none; border:0; background:none; color:inherit; font:inherit; line-height:1.4; text-align:left; width:100%; touch-action:pan-y; cursor:pointer; }
     .memo-mark { flex:none; width:1.05em; height:1.4em; }
     .memo-line span { min-width:0; flex:1; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
-    .memo-view .code-back-wrap { flex:none; margin-top:20px; }
+    .memo-view .code-back-wrap { flex:none; margin-top:20px; width:min(88vw,700px); gap:16px; }
+    #memoFilter { display:none; }
+    .memo-view #memoFilter { display:block; flex:1; min-width:0; min-height:56px; padding:6px 4px; font-size:clamp(12px,3.7vw,16px); background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
+    .memo-view #memoFilter[aria-pressed="true"] { border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; }
+    .memo-view #closeCodeBtn { flex:1; min-width:0; width:auto; }
+    .memo-empty { text-align:center; padding:12px 0; }
     #memoPreview { display:block; width:100%; text-align:left; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; }
     #memoPreviewText { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
     #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; }
@@ -266,7 +272,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.80 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.81 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -276,7 +282,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.80</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.81</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -305,7 +311,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.80 — Manual updates / persistent storage.
+        v2.81 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -539,7 +545,7 @@
       <div id="qrcode"></div>
       <svg id="barcode"></svg>
     </div>
-    <div class="code-back-wrap"><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
+    <div class="code-back-wrap"><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
     <div class="memo-tools" id="memoTools"></div><div class="code-text" id="codeText"></div>
     <div class="scan-status" id="codeVerify" style="text-align:center;max-width:92vw"></div>
   </div>
@@ -841,7 +847,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.80";
+      if(headerVersion) headerVersion.textContent="v2.81";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -2992,17 +2998,23 @@
       codeVerify.textContent = "";
       reconstructBtn.classList.add("hidden");
       const tools=document.getElementById("memoTools"); tools.replaceChildren();
+      let hideDone=false;
+      const filter=document.getElementById("memoFilter");
+      function updateFilter(){filter.textContent=hideDone?tr("☐ 未完了のみ","☐ Unchecked","☐ 仅未完成"):tr("☑ 全項目表示","☑ Show all","☑ 显示全部");filter.setAttribute("aria-pressed",String(hideDone));}
+      filter.onclick=()=>{hideDone=!hideDone;updateFilter();draw();};
+      updateFilter();
       function draw(){
         const scroll=codeText.scrollTop;
-        const lines=item.memo.split(/\r?\n/), n=item.memoColumns===2?2:1;
+        const lines=item.memo.split(/\r?\n/).map((line,i)=>({line,i})).filter(({line})=>!hideDone||!line.startsWith("☑")), n=item.memoColumns===2?2:1;
+        if(!lines.length){const empty=document.createElement("div");empty.className="memo-empty";empty.textContent=tr("すべてチェック済みです","All items checked","所有项目均已完成");codeText.replaceChildren(empty);return;}
         const grid=document.createElement("div"); grid.className="memo-columns"+(n===2?" two":"");
         grid.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
         grid.style.fontSize=`${settings.memoFont}px`;
         const count=Math.ceil(lines.length/n);
         for(let c=0;c<n;c++){
           const col=document.createElement("div"); col.style.minWidth="0";
-          lines.slice(c*count,(c+1)*count).forEach((line,j)=>{
-            const i=c*count+j, match=line.match(/^([☐☑])(?:[\uFE0E\uFE0F])?/u);
+          lines.slice(c*count,(c+1)*count).forEach(({line,i})=>{
+            const match=line.match(/^([☐☑])(?:[\uFE0E\uFE0F])?/u);
             const row=document.createElement(match?"button":"div"); row.className="memo-line";
             row.dataset.i18nSkip="true"; row.style.padding=`${settings.memoGap/2}px 0`;
             const label=document.createElement("span"); label.dataset.i18nSkip="true";
@@ -3453,7 +3465,7 @@
       }
     });
 
-    const RELEASE="2.80";
+    const RELEASE="2.81";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
@@ -3494,6 +3506,7 @@
       rel("storageTitle").textContent=tr("ストレージ管理","Storage management","存储管理");
       rel("releaseCheck").textContent=tr("新バージョンの確認","Check for updates","检查新版本");
       rel("releaseUpdate").textContent=tr("バージョンアップの実行","Install update","安装更新");
+      dataBtn.classList.toggle("update-available",!!releaseInfo?.available);
       rel("releaseCheck").disabled=releaseBusy;
       rel("releaseUpdate").disabled=releaseBusy||!releaseInfo?.available;
       rel("releaseStatus").textContent=tr("現在：","Current: ","当前：")+"v"+RELEASE+" / "+tr("最新：","Latest: ","最新：")+(releaseInfo?"v"+releaseInfo.version:tr("未確認","Unchecked","未检查"))+(releaseChecked?" / "+releaseChecked.toLocaleString():"")+(releaseBusy?" / "+tr("処理中…","Working…","处理中…"):releaseError?" / "+tr("処理失敗。再確認してください。","Failed. Please check again.","失败，请重新检查。"):"");
@@ -3504,8 +3517,15 @@
       try{cached=(await workerCall("status")).cached;}catch{}
       rel("storageStatus").textContent=tr("永続化ストレージ：","Persistent storage: ","持久存储：")+(persisted===null?tr("不明","Unknown","未知"):persisted?"ON":"OFF")+" / "+tr("アプリ本体キャッシュ：","App cache: ","应用缓存：")+(cached===null?tr("不明","Unknown","未知"):cached?tr("保存済み","Saved","已保存"):tr("なし","Missing","无"));
     }
-    rel("releaseCheck").addEventListener("click",async()=>{releaseBusy=true;releaseError=false;releaseInfo=null;releaseChecked=null;releaseLabels();try{releaseInfo=await workerCall("check");releaseChecked=new Date();}catch{releaseError=true;}finally{releaseBusy=false;releaseLabels();}});
-    rel("releaseUpdate").addEventListener("click",async()=>{if(!releaseInfo?.available||releaseBusy)return;releaseBusy=true;releaseError=false;releaseLabels();try{await workerCall("update",{version:releaseInfo.version});location.reload();}catch{releaseError=true;releaseInfo=null;releaseBusy=false;releaseLabels();}});
+    async function checkRelease(automatic=false){
+      if(releaseBusy)return;
+      releaseBusy=true;releaseError=false;releaseLabels();
+      try{releaseInfo=await workerCall("check");releaseChecked=new Date();}
+      catch{if(!automatic)releaseError=true;}
+      finally{releaseBusy=false;releaseLabels();}
+    }
+    rel("releaseCheck").addEventListener("click",()=>checkRelease());
+    rel("releaseUpdate").addEventListener("click",async()=>{if(!releaseInfo?.available||releaseBusy)return;releaseBusy=true;releaseError=false;releaseLabels();try{await workerCall("update",{version:releaseInfo.version});location.reload();}catch{releaseError=true;releaseBusy=false;releaseLabels();}});
     async function initRelease(){
       const persistStart=performance.now();
       try{if(navigator.storage?.persist && !await navigator.storage.persisted())await navigator.storage.persist();}catch{}
@@ -3518,8 +3538,9 @@
         try{await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready;await workerCall("boot-ok",{version:RELEASE});}catch{}
         bootTiming.sw=performance.now()-swStart;
         initRelease();
+        if(navigator.serviceWorker.controller)checkRelease(true);
       });
-      navigator.serviceWorker.addEventListener("controllerchange",()=>{workerCall("boot-ok",{version:RELEASE}).catch(()=>{});refreshRelease();});
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{workerCall("boot-ok",{version:RELEASE}).catch(()=>{});refreshRelease();checkRelease(true);});
     }else window.addEventListener("load",initRelease);
 
 
