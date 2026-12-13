@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.83">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.83">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.83">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.84">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.84">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.84">
   <title>CoCo!</title>
   <style>
     :root {
@@ -164,7 +164,9 @@
     .memo-mark { flex:none; width:1.05em; height:1.4em; }
     .memo-line span { min-width:0; flex:1; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
     .memo-view .code-back-wrap { flex:none; margin-top:20px; width:min(88vw,700px); gap:10px; }
-    #memoFilter, #memoStyle { display:none; }
+    #memoFilter, #memoStyle, #memoInvert { display:none; }
+    .memo-view #memoInvert { display:block; flex:0 0 48px; width:48px; height:32px; min-height:32px; padding:2px; align-self:center; font-size:12px; white-space:nowrap; background:var(--card); color:var(--muted); border-color:var(--line); box-shadow:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .memo-view #closeCodeBtn { margin-left:6px; }
     .memo-view #memoFilter, .memo-view #memoStyle { display:block; flex:1; min-width:0; min-height:56px; padding:6px 4px; font-size:clamp(12px,3.5vw,16px); background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
     .memo-view #memoFilter[aria-pressed="true"] { border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; }
     .memo-view #closeCodeBtn { flex:1; min-width:0; width:auto; }
@@ -277,7 +279,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.83 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.84 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -287,7 +289,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.83</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.84</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -316,7 +318,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.83 — Manual updates / persistent storage.
+        v2.84 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -539,7 +541,7 @@
 
   <div id="memoEditor" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="memoEditorTitle" data-i18n-skip="true">
     <div class="memo-editor-head"><strong id="memoEditorTitle">メモ編集</strong><button type="button" class="btn" id="memoCancel">キャンセル</button></div>
-    <div class="memo-editor-actions"><button type="button" class="btn" id="memoInsert">☐ 挿入</button><button type="button" class="btn" id="memoConfirm">確定</button></div>
+    <div class="memo-editor-actions"><button type="button" class="btn" id="memoInsert">☐ 一括入力</button><button type="button" class="btn" id="memoConfirm">確定</button></div>
     <textarea id="memoDraft" aria-labelledby="memoEditorTitle" spellcheck="false"></textarea>
   </div>
 
@@ -550,7 +552,7 @@
       <div id="qrcode"></div>
       <svg id="barcode"></svg>
     </div>
-    <div class="code-back-wrap"><button class="btn" id="memoStyle" type="button" data-i18n-skip="true"></button><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
+    <div class="code-back-wrap"><button class="btn" id="memoInvert" type="button" data-i18n-skip="true">☐⇄☑</button><button class="btn" id="memoStyle" type="button" data-i18n-skip="true"></button><button class="btn" id="memoFilter" type="button" data-i18n-skip="true" aria-pressed="false"></button><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
     <div class="memo-tools" id="memoTools"></div><div class="code-text" id="codeText"></div>
     <div class="scan-status" id="codeVerify" style="text-align:center;max-width:92vw"></div>
   </div>
@@ -852,7 +854,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.83";
+      if(headerVersion) headerVersion.textContent="v2.84";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -953,7 +955,7 @@
       document.getElementById("memoEditorTitle").textContent=tr("メモ編集","Edit memo","编辑备注");
       document.getElementById("memoCancel").textContent=tr("キャンセル","Cancel","取消");
       document.getElementById("memoConfirm").textContent=tr("確定","Done","确定");
-      document.getElementById("memoInsert").textContent=tr("☐ 挿入","☐ Insert","☐ 插入");
+      document.getElementById("memoInsert").textContent=tr("☐ 一括入力","☐ Insert all","☐ 批量插入");
       memoEditor.classList.add("show"); memoEditor.setAttribute("aria-hidden","false");
       syncMemoViewport(); memoDraft.focus(); memoDraft.setSelectionRange(0,0); memoDraft.scrollTop=0;
     }
@@ -967,11 +969,17 @@
     window.visualViewport?.addEventListener("resize",syncMemoViewport);window.visualViewport?.addEventListener("scroll",syncMemoViewport);window.addEventListener("resize",syncMemoViewport);
     document.getElementById("memoInsert").addEventListener("pointerdown",e=>e.preventDefault());
     document.getElementById("memoInsert").addEventListener("click",()=>{
-      const pos=memoDraft.selectionStart, end=memoDraft.selectionEnd;
-      const start=pos===0?0:memoDraft.value.lastIndexOf("\n",pos-1)+1;
-      if (/^[☐☑]/.test(memoDraft.value.slice(start))) {memoDraft.focus();return;}
-      memoDraft.setRangeText("☐ ",start,start,"preserve");
-      memoDraft.focus(); memoDraft.setSelectionRange(pos+2,end+2);
+      const pos=memoDraft.selectionStart, end=memoDraft.selectionEnd, direction=memoDraft.selectionDirection;
+      const scroll=memoDraft.scrollTop, left=memoDraft.scrollLeft;
+      const old=memoDraft.value, inserts=[];
+      const next=old.replace(/[^\n]+/g,(line,offset)=>{
+        if(!line.trim() || /^\s*[☐☑□]/u.test(line))return line;
+        inserts.push(offset);return "☐ "+line;
+      });
+      const map=p=>p+2*inserts.filter(offset=>offset<=p).length;
+      if(next!==old)memoDraft.value=next;
+      memoDraft.focus();memoDraft.setSelectionRange(map(pos),map(end),direction);
+      memoDraft.scrollTop=scroll;memoDraft.scrollLeft=left;
     });
     const validityTypeInput = document.getElementById("validityType");
     const validDateInput = document.getElementById("validDate");
@@ -3006,6 +3014,16 @@
       let hideDone=false;
       const filter=document.getElementById("memoFilter");
       const styleButton=document.getElementById("memoStyle");
+      const invert=document.getElementById("memoInvert");
+      invert.setAttribute("aria-label",tr("チェック状態を一括反転","Invert all checks","批量反转勾选状态"));
+      invert.onclick=()=>{
+        const old=item.memo;
+        const next=old.replace(/^([☐☑])([\uFE0E\uFE0F])?/gmu,(_,mark,vs)=>(mark==="☐"?"☑":"☐")+(vs||""));
+        if(next===old)return;
+        item.memo=next;
+        if(!saveItems()){item.memo=old;return;}
+        draw();render();
+      };
       function updateStyle(){styleButton.textContent=[tr("通常","Normal","普通"),tr("取消線","Strike","删除线"),tr("文字消去","Blank","隐藏文字")][settings.memoStyle];styleButton.disabled=hideDone;styleButton.setAttribute("aria-label",tr("完了項目の表示：","Completed style: ","已完成显示：")+styleButton.textContent);}
       styleButton.onclick=()=>{const old=settings.memoStyle;settings.memoStyle=(old+1)%3;if(!saveSettings())settings.memoStyle=old;updateStyle();draw();};
       function updateFilter(){filter.textContent=hideDone?tr("未完了","Unchecked","未完成"):tr("全項目","Show all","全部");filter.setAttribute("aria-pressed",String(hideDone));updateStyle();}
@@ -3198,7 +3216,8 @@
     wireHelpLongPress(document.getElementById("memoStyle"),()=>tr("完了項目の表示","Completed style","已完成项目显示"),()=>tr("通常、二重取り消し線、文字消去を切り替えます。項目の位置は変わりません。","Cycles normal, double strikethrough and blank text without moving items.","切换普通、双删除线和隐藏文字，项目位置不变。"));
     wireHelpLongPress(document.getElementById("memoFilter"),()=>tr("表示対象","Visible items","显示项目"),()=>tr("全項目と未完了項目のみの表示を切り替えます。","Switches between all items and unchecked items only.","切换全部项目和仅未完成项目。"));
     wireHelpLongPress(document.getElementById("memoOpen"),()=>tr("メモ編集","Edit memo","编辑备注"),()=>tr("メモ専用編集画面を開きます。","Opens the dedicated memo editor.","打开专用备注编辑界面。"));
-    wireHelpLongPress(document.getElementById("memoInsert"),()=>tr("チェックボックス挿入","Insert checkbox","插入复选框"),()=>tr("カーソルのある行の先頭にチェックボックスを挿入します。","Inserts a checkbox at the start of the current line.","在光标所在行的开头插入复选框。"));
+    wireHelpLongPress(document.getElementById("memoInsert"),()=>tr("チェックボックス一括入力","Insert all checkboxes","批量插入复选框"),()=>tr("空行とチェックボックスのある行を除き、全行の先頭に☐を挿入します。","Inserts an unchecked box at the start of every nonblank line without a checkbox.","在所有非空且没有复选框的行首插入☐。"));
+    wireHelpLongPress(document.getElementById("memoInvert"),()=>tr("チェック状態の一括反転","Invert all checks","批量反转勾选状态"),()=>tr("非表示の項目も含め、すべてのチェック状態を反転します。もう一度押すと元に戻ります。","Inverts all checkboxes, including hidden items. Tap again to reverse the change.","反转所有复选框的状态，包括隐藏项目。再次点击可恢复。"));
     wireHelpLongPress(document.getElementById("devToggle"),()=>tr("開発者用情報","Developer information","开发者信息"),()=>tr("ストレージ状態や起動時間などを表示します。","Shows storage status and startup timing.","显示存储状态和启动耗时等信息。"));
     wireHelpLongPress(document.getElementById("releaseUpdate"),()=>tr("バージョンアップの実行","Install update","安装更新"),()=>tr("新しいバージョンへの更新を実行します。","Installs the available new version.","安装可用的新版本。"));
     wireHelpLongPress(addBtn,"項目追加","新しいQRコード、バーコード、アプリ、Webページなどを登録します。");
@@ -3481,7 +3500,7 @@
       }
     });
 
-    const RELEASE="2.83";
+    const RELEASE="2.84";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
