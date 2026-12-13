@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.79">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.79">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.79">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.80">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.80">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.80">
   <title>CoCo!</title>
   <style>
     :root {
@@ -144,24 +144,32 @@
     #barcode { max-width: 92vw; max-height: 56vh; }
     .code-text { margin-top: 18px; font-size: 16px; word-break: break-all; text-align: center; }
     .code-back-wrap { width: min(92vw, 520px); margin-top: 20px; display:flex; justify-content:center; }
-    .codeview.memo-view .code-title { order:1; width:min(88vw,700px); text-align:left; }
+    .codeview.memo-view .code-title { order:1; width:min(88vw,700px); text-align:left; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:0; flex:none; }
     .codeview.memo-view #codeArea { order:2; }
     .codeview.memo-view .code-text { order:3; width:min(88vw,700px); text-align:left; word-break:normal; }
-    .codeview.memo-view .code-back-wrap { order:4; }
-    .codeview.memo-view #codeVerify { order:5; }
+    .codeview.memo-view .code-back-wrap { order:5; }
+    .codeview.memo-view #codeVerify { display:none; }
     .memo-tools { display:none; }
-    .memo-view .memo-tools { display:flex; order:2; flex-wrap:wrap; gap:6px; width:min(88vw,700px); justify-content:space-between; }
-    .memo-tools .btn { min-height:40px; padding:6px 10px; }
+    .memo-view .memo-tools { display:grid; order:4; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; width:min(88vw,700px); flex:none; margin-top:12px; }
+    .memo-view .memo-tools .btn, body.dark-theme .memo-view .memo-tools .btn { min-height:44px; padding:6px 2px; background:var(--card); color:var(--text); border-color:var(--line); font-size:clamp(12px,3.8vw,16px); white-space:nowrap; box-shadow:none; }
     .codeview.memo-view { justify-content:flex-start; background:var(--bg); color:var(--text); padding-top:calc(16px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
     body.dark-theme .codeview.memo-view { background:var(--bg); color:var(--text); }
-    body.dark-theme .memo-view .btn { background:var(--card); color:var(--text); border-color:var(--line); }
+    
     .memo-view .code-text { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; margin-top:12px; }
-    .memo-columns { display:grid; gap:16px; align-items:start; }
+    .memo-columns { display:grid; gap:16px; align-items:start; position:relative; }
+    .memo-columns.two::after { content:""; position:absolute; top:0; bottom:0; left:50%; width:1px; background:var(--line); pointer-events:none; }
     .memo-line { display:flex; align-items:flex-start; gap:.35em; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.4; min-width:0; }
     button.memo-line { appearance:none; border:0; background:none; color:inherit; font:inherit; line-height:1.4; text-align:left; width:100%; touch-action:pan-y; cursor:pointer; }
     .memo-mark { flex:none; width:1.05em; height:1.4em; }
-    .memo-line span { min-width:0; }
-    .memo-view .code-back-wrap { flex:none; margin-top:12px; }
+    .memo-line span { min-width:0; flex:1; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .memo-view .code-back-wrap { flex:none; margin-top:20px; }
+    #memoPreview { display:block; width:100%; text-align:left; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.45; }
+    #memoPreviewText { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+    #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; }
+    #memoEditor.show { display:flex; }
+    #memoEditor .memo-editor-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; }
+    #memoDraft { flex:1; min-height:0; resize:none; font-size:18px; line-height:1.45; overscroll-behavior:contain; color:var(--text); background:var(--card); }
+    #memoEditor .memo-editor-actions { display:flex; justify-content:space-between; gap:12px; flex:none; }
     .close-code { width:100%; min-height:56px; font-size:18px; font-weight:800; border-radius:14px; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
     .reconstruct-corner { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:2; min-height:34px; padding:6px 10px; border-radius:9px; font-size:12px; font-weight:700; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
     #qrcode { position:relative; }
@@ -258,7 +266,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.79 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.80 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -268,7 +276,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.79</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.80</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -297,7 +305,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.79 — Manual updates / persistent storage.
+        v2.80 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -460,8 +468,9 @@
       </div>
 
       <div class="field">
-        <div style="display:flex;align-items:center;justify-content:space-between"><label for="memo">メモ</label><button type="button" class="btn" id="memoInsert" data-i18n-skip="true">☐</button></div>
-        <textarea id="memo" rows="3" placeholder="検索にも使うメモを入力"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between"><label for="memoPreview">メモ</label><button type="button" class="btn" id="memoOpen" data-i18n-skip="true">編集</button></div>
+        <textarea id="memo" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+        <button type="button" class="btn" id="memoPreview" data-i18n-skip="true"><span id="memoPreviewText"></span></button>
       </div>
 
       <div class="field">
@@ -515,6 +524,12 @@
       <div class="scan-status" id="mapCoordText">地点を選択してください。</div>
       
     </div></div>
+  </div>
+
+  <div id="memoEditor" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="memoEditorTitle" data-i18n-skip="true">
+    <div class="memo-editor-head"><strong id="memoEditorTitle">メモ編集</strong><button type="button" class="btn" id="memoCancel">キャンセル</button></div>
+    <div class="memo-editor-actions"><button type="button" class="btn" id="memoInsert">☐ 挿入</button><button type="button" class="btn" id="memoConfirm">確定</button></div>
+    <textarea id="memoDraft" aria-labelledby="memoEditorTitle" spellcheck="false"></textarea>
   </div>
 
   <div class="codeview" id="codeView">
@@ -826,7 +841,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.79";
+      if(headerVersion) headerVersion.textContent="v2.80";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -909,13 +924,43 @@
     const formTitle = document.getElementById("formTitle");
     const nameInput = document.getElementById("name");
     const memoInput = document.getElementById("memo");
+    const memoEditor=document.getElementById("memoEditor"), memoDraft=document.getElementById("memoDraft"), memoOpen=document.getElementById("memoOpen"), memoPreview=document.getElementById("memoPreview");
+    function refreshMemoPreview(){
+      memoOpen.textContent=tr("編集","Edit","编辑");
+      const lines=memoInput.value.split(/\r?\n/);
+      document.getElementById("memoPreviewText").textContent=memoInput.value?lines.slice(0,4).join("\n")+(lines.length>4?" …":""):tr("メモを入力","Enter memo","输入备注");
+    }
+    function syncMemoViewport(){
+      if(!memoEditor.classList.contains("show"))return;
+      const v=window.visualViewport;
+      memoEditor.style.setProperty("--memo-top",`${v?.offsetTop||0}px`);
+      memoEditor.style.setProperty("--memo-height",`${v?.height||window.innerHeight}px`);
+    }
+    function openMemoEditor(){
+      document.activeElement?.blur();
+      memoDraft.value=memoInput.value;
+      document.getElementById("memoEditorTitle").textContent=tr("メモ編集","Edit memo","编辑备注");
+      document.getElementById("memoCancel").textContent=tr("キャンセル","Cancel","取消");
+      document.getElementById("memoConfirm").textContent=tr("確定","Done","确定");
+      document.getElementById("memoInsert").textContent=tr("☐ 挿入","☐ Insert","☐ 插入");
+      memoEditor.classList.add("show"); memoEditor.setAttribute("aria-hidden","false");
+      syncMemoViewport(); memoDraft.focus(); memoDraft.setSelectionRange(0,0); memoDraft.scrollTop=0;
+    }
+    function closeMemoEditor(commit){
+      if(commit){memoInput.value=memoDraft.value;refreshMemoPreview();}
+      memoDraft.blur(); memoEditor.classList.remove("show");memoEditor.setAttribute("aria-hidden","true");
+    }
+    memoOpen.addEventListener("click",openMemoEditor);memoPreview.addEventListener("click",openMemoEditor);
+    document.getElementById("memoCancel").addEventListener("click",()=>closeMemoEditor(false));
+    document.getElementById("memoConfirm").addEventListener("click",()=>closeMemoEditor(true));
+    window.visualViewport?.addEventListener("resize",syncMemoViewport);window.visualViewport?.addEventListener("scroll",syncMemoViewport);window.addEventListener("resize",syncMemoViewport);
     document.getElementById("memoInsert").addEventListener("pointerdown",e=>e.preventDefault());
     document.getElementById("memoInsert").addEventListener("click",()=>{
-      const pos=memoInput.selectionStart, end=memoInput.selectionEnd;
-      const start=pos===0?0:memoInput.value.lastIndexOf("\n",pos-1)+1;
-      if (/^[☐☑]/.test(memoInput.value.slice(start))) return;
-      memoInput.setRangeText("☐ ",start,start,"preserve");
-      memoInput.focus(); memoInput.setSelectionRange(pos+2,end+2);
+      const pos=memoDraft.selectionStart, end=memoDraft.selectionEnd;
+      const start=pos===0?0:memoDraft.value.lastIndexOf("\n",pos-1)+1;
+      if (/^[☐☑]/.test(memoDraft.value.slice(start))) {memoDraft.focus();return;}
+      memoDraft.setRangeText("☐ ",start,start,"preserve");
+      memoDraft.focus(); memoDraft.setSelectionRange(pos+2,end+2);
     });
     const validityTypeInput = document.getElementById("validityType");
     const validDateInput = document.getElementById("validDate");
@@ -1568,7 +1613,7 @@
         if(!ok)return true;
       }
       nameInput.value=String(raw.name||"");
-      memoInput.value=String(raw.memo||"");
+      memoInput.value=String(raw.memo||""); refreshMemoPreview();
       validityTypeInput.value=raw.validityType==="date" ? "date" : "daily";
       validDateInput.value=raw.validDate || localDateYmd();
       validDateInput.classList.toggle("hidden", validityTypeInput.value!=="date");
@@ -1922,7 +1967,7 @@
 
       formTitle.textContent = item ? tr("項目を編集","Edit Item","编辑 项目") : tr("項目を追加","Add Item","添加 项目");
       nameInput.value = item?.name || "";
-      memoInput.value = item?.memo || "";
+      memoInput.value = item?.memo || ""; refreshMemoPreview();
       validityTypeInput.value = item?.validityType === "date" ? "date" : "daily";
       validDateInput.value = item?.validDate || localDateYmd();
       validDateInput.classList.toggle("hidden", validityTypeInput.value !== "date");
@@ -2950,7 +2995,7 @@
       function draw(){
         const scroll=codeText.scrollTop;
         const lines=item.memo.split(/\r?\n/), n=item.memoColumns===2?2:1;
-        const grid=document.createElement("div"); grid.className="memo-columns";
+        const grid=document.createElement("div"); grid.className="memo-columns"+(n===2?" two":"");
         grid.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
         grid.style.fontSize=`${settings.memoFont}px`;
         const count=Math.ceil(lines.length/n);
@@ -2980,8 +3025,8 @@
       function adjust(key,delta,min,max){const old=settings[key];settings[key]=Math.max(min,Math.min(max,old+delta));if(!saveSettings())settings[key]=old;draw();}
       control("A−",tr("文字を小さく","Smaller text","缩小文字"),()=>adjust("memoFont",-2,12,32));
       control("A＋",tr("文字を大きく","Larger text","放大文字"),()=>adjust("memoFont",2,12,32));
-      control("↕−",tr("行間を狭く","Less spacing","缩小行距"),()=>adjust("memoGap",-4,0,28));
-      control("↕＋",tr("行間を広く","More spacing","增大行距"),()=>adjust("memoGap",4,0,28));
+      control("↕︎−",tr("行間を狭く","Less spacing","缩小行距"),()=>adjust("memoGap",-4,0,28));
+      control("↕︎＋",tr("行間を広く","More spacing","增大行距"),()=>adjust("memoGap",4,0,28));
       const toggle=control("",tr("段組み切替","Switch columns","切换分栏"),()=>{const old=item.memoColumns;item.memoColumns=old===2?1:2;if(!saveItems())item.memoColumns=old;updateToggle();draw();});
       function updateToggle(){const n=item.memoColumns===2?2:1;toggle.textContent=tr(`${n}段`,`${n} col`,`${n}栏`);}
       updateToggle(); codeView.classList.add("show"); draw(); codeText.scrollTop=0;
@@ -3408,7 +3453,7 @@
       }
     });
 
-    const RELEASE="2.79";
+    const RELEASE="2.80";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
