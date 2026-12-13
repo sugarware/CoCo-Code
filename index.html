@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.77">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.77">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.77">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.78">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.78">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.78">
   <title>CoCo!</title>
   <style>
     :root {
@@ -245,7 +245,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.77 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.78 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -255,7 +255,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.77</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.78</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -284,7 +284,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.77 — Manual updates / persistent storage.
+        v2.78 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -338,8 +338,15 @@
         <div class="notice" id="releaseStatus" aria-live="polite"></div>
         <button class="btn" id="releaseCheck" type="button"></button>
         <button class="btn primary" id="releaseUpdate" type="button" disabled></button>
-        <label id="storageTitle"></label>
-        <div class="notice" id="storageStatus" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <button class="btn" id="devToggle" type="button" aria-expanded="false" aria-controls="devPanel"></button>
+        <div id="devPanel" hidden>
+          <label id="storageTitle"></label>
+          <div class="notice" id="storageStatus" aria-live="polite"></div>
+          <label id="timingTitle" style="display:block;margin-top:16px"></label>
+          <div class="notice" id="timingStatus" style="white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums"></div>
+        </div>
       </div>
       <div class="notice" style="text-align:center;margin-top:16px;">©︎2026 Sugarware</div>
     </div></div>
@@ -518,6 +525,7 @@
   </div>
 
   <script>
+    const bootTiming={js:performance.now(),date:new Date(performance.timeOrigin)};
     const STORAGE_KEY = "idPortalItems.v01";
     const SETTINGS_KEY = "idPortalSettings.v10";
     const INITIALIZED_KEY = "idPortalInitialized.v219";
@@ -805,13 +813,15 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.77";
+      if(headerVersion) headerVersion.textContent="v2.78";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
     }
 
+    const settingsStart=performance.now();
     let settings = loadSettings();
+    bootTiming.settings=performance.now()-settingsStart;
     const systemDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     function applyLayoutTheme() {
       const mode=["auto","light","dark"].includes(settings.layout) ? settings.layout : "auto";
@@ -832,9 +842,13 @@
     applyLayoutTheme();
     let activeTab = "star";
     let searchQuery = "";
+    const itemsStart=performance.now();
     let items = loadItems();
+    bootTiming.items=performance.now()-itemsStart;
+    const normalizeStart=performance.now();
     // v1.39以前のGroupはnormalizeItem/normalizeSettingsでTagへ自動移行する。
     { const valid=new Set(settings.tags.map(t=>t.id)); items=items.map(x=>({...x,tagIds:x.tagIds.filter(id=>valid.has(id))})); }
+    bootTiming.normalize=performance.now()-normalizeStart;
     let editingId = null;
     let wakeLock = null;
     
@@ -3336,7 +3350,7 @@
       }
     });
 
-    const RELEASE="2.77";
+    const RELEASE="2.78";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
@@ -3349,7 +3363,30 @@
         worker.postMessage({type,...extra},[ch.port2]);
       });
     }
+    function showBootTiming(){
+      const nav=performance.getEntriesByType("navigation")[0];
+      const paint=performance.getEntriesByName("first-contentful-paint")[0];
+      const fmt=v=>Number.isFinite(v)?Math.round(v)+" ms":tr("未計測","Unavailable","未测量");
+      const line=(ja,en,zh,v)=>tr(ja,en,zh)+": "+fmt(v);
+      rel("timingTitle").textContent=tr("起動時間の計測","Startup timing","启动时间测量");
+      rel("devToggle").textContent=tr("開発者用情報","Developer information","开发者信息")+(rel("devPanel").hidden?" ▾":" ▴");
+      rel("timingStatus").textContent=[
+        tr("起動日時","Startup time","启动时间")+": "+bootTiming.date.toLocaleString(),
+        line("HTML応答完了","HTML response end","HTML响应完成",nav?.responseEnd||undefined),
+        line("JS実行開始（起動から）","JS start (from navigation)","JS开始（自导航）",bootTiming.js),
+        line("設定・保存データ読込","Saved data loading","读取保存数据",bootTiming.settings+bootTiming.items),
+        line("タグ整合処理","Tag normalization","标签整理",bootTiming.normalize),
+        line("初期描画処理","Initial render work","初始渲染处理",bootTiming.render),
+        line("起動画面解除後フレーム（起動から）","Frame after splash removal","启动画面移除后帧",bootTiming.frame),
+        line("初回コンテンツ描画（ブラウザ計測）","First contentful paint","首次内容绘制",paint?.startTime),
+        line("SW登録・準備・起動通知","SW registration / ready / boot notice","SW注册及启动通知",bootTiming.sw),
+        line("永続化確認・要求","Persistence check / request","持久化检查及请求",bootTiming.persist),
+        tr("※ 起動から＝ナビゲーション開始基準。起動画面自体が初回描画に含まれる場合があります。非同期処理は加算しません。","Times from navigation start; first paint may include splash. Async durations are not additive.","以导航开始为基准；首次绘制可能包含启动画面。异步耗时不可相加。")
+      ].join("\n");
+    }
+    rel("devToggle").addEventListener("click",()=>{const p=rel("devPanel");p.hidden=!p.hidden;rel("devToggle").setAttribute("aria-expanded",String(!p.hidden));showBootTiming();});
     function releaseLabels(){
+      showBootTiming();
       rel("releaseTitle").textContent=tr("バージョン管理","Version management","版本管理");
       rel("storageTitle").textContent=tr("ストレージ管理","Storage management","存储管理");
       rel("releaseCheck").textContent=tr("新バージョンの確認","Check for updates","检查新版本");
@@ -3367,23 +3404,31 @@
     rel("releaseCheck").addEventListener("click",async()=>{releaseBusy=true;releaseError=false;releaseInfo=null;releaseChecked=null;releaseLabels();try{releaseInfo=await workerCall("check");releaseChecked=new Date();}catch{releaseError=true;}finally{releaseBusy=false;releaseLabels();}});
     rel("releaseUpdate").addEventListener("click",async()=>{if(!releaseInfo?.available||releaseBusy)return;releaseBusy=true;releaseError=false;releaseLabels();try{await workerCall("update",{version:releaseInfo.version});location.reload();}catch{releaseError=true;releaseInfo=null;releaseBusy=false;releaseLabels();}});
     async function initRelease(){
+      const persistStart=performance.now();
       try{if(navigator.storage?.persist && !await navigator.storage.persisted())await navigator.storage.persist();}catch{}
+      bootTiming.persist=performance.now()-persistStart;
       refreshRelease();
     }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load",async()=>{
+        const swStart=performance.now();
         try{await navigator.serviceWorker.register("./sw.js");await navigator.serviceWorker.ready;await workerCall("boot-ok",{version:RELEASE});}catch{}
+        bootTiming.sw=performance.now()-swStart;
         initRelease();
       });
       navigator.serviceWorker.addEventListener("controllerchange",()=>{workerCall("boot-ok",{version:RELEASE}).catch(()=>{});refreshRelease();});
     }else window.addEventListener("load",initRelease);
 
 
+    const renderStart=performance.now();
     refreshTabs();
     render();
-  
     translateDom(document);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById("startupProbe")?.classList.add("hidden")));
+    bootTiming.render=performance.now()-renderStart;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.getElementById("startupProbe")?.classList.add("hidden");
+      requestAnimationFrame(()=>{bootTiming.frame=performance.now();});
+    }));
 </script>
 
 </body>
