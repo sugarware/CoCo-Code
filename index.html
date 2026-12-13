@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.78">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.78">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.78">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.79">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.79">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.79">
   <title>CoCo!</title>
   <style>
     :root {
@@ -149,6 +149,19 @@
     .codeview.memo-view .code-text { order:3; width:min(88vw,700px); text-align:left; word-break:normal; }
     .codeview.memo-view .code-back-wrap { order:4; }
     .codeview.memo-view #codeVerify { order:5; }
+    .memo-tools { display:none; }
+    .memo-view .memo-tools { display:flex; order:2; flex-wrap:wrap; gap:6px; width:min(88vw,700px); justify-content:space-between; }
+    .memo-tools .btn { min-height:40px; padding:6px 10px; }
+    .codeview.memo-view { justify-content:flex-start; background:var(--bg); color:var(--text); padding-top:calc(16px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+    body.dark-theme .codeview.memo-view { background:var(--bg); color:var(--text); }
+    body.dark-theme .memo-view .btn { background:var(--card); color:var(--text); border-color:var(--line); }
+    .memo-view .code-text { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; margin-top:12px; }
+    .memo-columns { display:grid; gap:16px; align-items:start; }
+    .memo-line { display:flex; align-items:flex-start; gap:.35em; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.4; min-width:0; }
+    button.memo-line { appearance:none; border:0; background:none; color:inherit; font:inherit; line-height:1.4; text-align:left; width:100%; touch-action:pan-y; cursor:pointer; }
+    .memo-mark { flex:none; width:1.05em; height:1.4em; }
+    .memo-line span { min-width:0; }
+    .memo-view .code-back-wrap { flex:none; margin-top:12px; }
     .close-code { width:100%; min-height:56px; font-size:18px; font-weight:800; border-radius:14px; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
     .reconstruct-corner { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:2; min-height:34px; padding:6px 10px; border-radius:9px; font-size:12px; font-weight:700; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
     #qrcode { position:relative; }
@@ -245,7 +258,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.78 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.79 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -255,7 +268,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.78</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.79</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -284,7 +297,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.78 — Manual updates / persistent storage.
+        v2.79 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -447,7 +460,7 @@
       </div>
 
       <div class="field">
-        <label for="memo">メモ</label>
+        <div style="display:flex;align-items:center;justify-content:space-between"><label for="memo">メモ</label><button type="button" class="btn" id="memoInsert" data-i18n-skip="true">☐</button></div>
         <textarea id="memo" rows="3" placeholder="検索にも使うメモを入力"></textarea>
       </div>
 
@@ -512,7 +525,7 @@
       <svg id="barcode"></svg>
     </div>
     <div class="code-back-wrap"><button class="btn close-code" id="closeCodeBtn">戻る</button></div>
-    <div class="code-text" id="codeText"></div>
+    <div class="memo-tools" id="memoTools"></div><div class="code-text" id="codeText"></div>
     <div class="scan-status" id="codeVerify" style="text-align:center;max-width:92vw"></div>
   </div>
 
@@ -530,7 +543,7 @@
     const SETTINGS_KEY = "idPortalSettings.v10";
     const INITIALIZED_KEY = "idPortalInitialized.v219";
     const INITIAL_SETTINGS = {"tags":[{"id":"tag-shopping","name":"🛒：買い物","color":"lavender"},{"id":"tag-event","name":"🎫：イベント","color":"darkblue"}],"starColor":"navy","locationColor":"vividlime","searchColor":"white","untaggedColor":"yellow","layout":"dark","language":"ja"};
-    const INITIAL_ITEMS = [{"id":"sample-cocomart","name":"ココマート会員証","type":"barcode","value":"COCOMART-SAMPLE-001","barcodeFormat":"CODE128","color":"green","favorite":true,"tagIds":["tag-shopping"],"codeSpec":{"symbology":"CODE128","source":"sample","detected":{"symbology":true}},"memo":"これは使い方を試すための架空の会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":35.681236,"lng":139.767125,"label":"東京駅"},{"lat":34.702485,"lng":135.495951,"label":"大阪駅"}]},{"id":"sample-rakutenpay","name":"楽天ペイ","type":"app1","value":"rakutenpay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"楽天ペイアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-paypay","name":"PayPay","type":"app1","value":"PayPay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"PayPayアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-cocogolf","name":"ココゴルフ会員証","type":"qr","value":"COCOGOLF-SAMPLE-001","barcodeFormat":"CODE128","color":"vividgreen","favorite":true,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOGOLF-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"これは使い方を試すための架空のゴルフ場会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":33.503,"lng":-82.0205,"label":"オーガスタ・ナショナル・ゴルフクラブ"}]},{"id":"sample-cocofes-2027","name":"ココフェス2027 入場券","type":"qr","value":"COCOFES-2027-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2027-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"2027年10月17日に東京ビッグサイトで開催される架空イベントの入場券です。","validityType":"date","validDate":"2027-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-cocofes-2026","name":"ココフェス2026 入場券","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"有効期間が終了したためTagを外したサンプルです。終了した項目を削除せず残しておくこともできます。","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-emojidas","name":"絵文字ダス","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"タグ表示に使える絵文字を探す為のWebアプリを起動します","validityType":"daily","validDate":"","locations":[]},      {"id":"sample-cococode-share","name":"CoCo!","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"CoCo!を他の人に紹介するための公開URLです。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-shopping-memo","name":"買い物リスト","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"牛乳\n卵\nティッシュ\n電池","validityType":"daily","validDate":"","locations":[]}];
+    const INITIAL_ITEMS = [{"id":"sample-cocomart","name":"ココマート会員証","type":"barcode","value":"COCOMART-SAMPLE-001","barcodeFormat":"CODE128","color":"green","favorite":true,"tagIds":["tag-shopping"],"codeSpec":{"symbology":"CODE128","source":"sample","detected":{"symbology":true}},"memo":"これは使い方を試すための架空の会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":35.681236,"lng":139.767125,"label":"東京駅"},{"lat":34.702485,"lng":135.495951,"label":"大阪駅"}]},{"id":"sample-rakutenpay","name":"楽天ペイ","type":"app1","value":"rakutenpay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"楽天ペイアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-paypay","name":"PayPay","type":"app1","value":"PayPay://","barcodeFormat":"CODE128","color":"pink","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"PayPayアプリがインストールされている場合に起動できます。インストールされていない端末では利用できません。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-cocogolf","name":"ココゴルフ会員証","type":"qr","value":"COCOGOLF-SAMPLE-001","barcodeFormat":"CODE128","color":"vividgreen","favorite":true,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOGOLF-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"これは使い方を試すための架空のゴルフ場会員証です。実際のサービスでは使用できません。","validityType":"daily","validDate":"","locations":[{"lat":33.503,"lng":-82.0205,"label":"オーガスタ・ナショナル・ゴルフクラブ"}]},{"id":"sample-cocofes-2027","name":"ココフェス2027 入場券","type":"qr","value":"COCOFES-2027-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":["tag-event"],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2027-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"2027年10月17日に東京ビッグサイトで開催される架空イベントの入場券です。","validityType":"date","validDate":"2027-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-cocofes-2026","name":"ココフェス2026 入場券","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"有効期間が終了したためTagを外したサンプルです。終了した項目を削除せず残しておくこともできます。","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"東京ビッグサイト"}]},{"id":"sample-emojidas","name":"絵文字ダス","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"タグ表示に使える絵文字を探す為のWebアプリを起動します","validityType":"daily","validDate":"","locations":[]},      {"id":"sample-cococode-share","name":"CoCo!","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"CoCo!を他の人に紹介するための公開URLです。","validityType":"daily","validDate":"","locations":[]},{"id":"sample-shopping-memo","name":"買い物リスト","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"☐ 牛乳\n☐ 卵\n☐ ティッシュ\n☐ 電池","validityType":"daily","validDate":"","locations":[]}];
 
     const INITIAL_SETTINGS_EN = {"tags":[{"id":"tag-shopping","name":"🛒:Shopping","color":"lavender"},{"id":"tag-event","name":"🎫:Events","color":"darkblue"}],"starColor":"navy","locationColor":"vividlime","searchColor":"white","untaggedColor":"yellow","layout":"dark","language":"en"};
     const INITIAL_ITEMS_EN = [
@@ -542,7 +555,7 @@
       {"id":"sample-cocofes-2026","name":"CoCoFes 2026 Ticket","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"A sample whose Tag was removed after its validity period ended. Finished items can be kept without deleting them.","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"Tokyo Big Sight"}]},
       {"id":"sample-emojidas","name":"EmojiDas","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"Opens a Web app for finding emoji that can be used in Tag labels.","validityType":"daily","validDate":"","locations":[]},
       {"id":"sample-cococode-share","name":"CoCo!","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"Public URL for sharing CoCo! with others.","validityType":"daily","validDate":"","locations":[]},
-      {"id":"sample-shopping-memo","name":"Shopping List","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"Milk\nEggs\nTissues\nBatteries","validityType":"daily","validDate":"","locations":[]}
+      {"id":"sample-shopping-memo","name":"Shopping List","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"☐ Milk\n☐ Eggs\n☐ Tissues\n☐ Batteries","validityType":"daily","validDate":"","locations":[]}
     ];
 
     const INITIAL_SETTINGS_ZH = {"tags":[{"id":"tag-shopping","name":"🛒:购物","color":"lavender"},{"id":"tag-event","name":"🎫:活动","color":"darkblue"}],"starColor":"navy","locationColor":"vividlime","searchColor":"white","untaggedColor":"yellow","layout":"dark","language":"zh"};
@@ -555,7 +568,7 @@
       {"id":"sample-cocofes-2026","name":"CoCoFes 2026 入场券","type":"qr","value":"COCOFES-2026-SAMPLE-001","barcodeFormat":"CODE128","color":"blue","favorite":false,"tagIds":[],"codeSpec":{"symbology":"QR_CODE","version":null,"errorCorrection":null,"maskPattern":null,"mode":"alphanumeric","segments":[{"mode":"alphanumeric","text":"COCOFES-2026-SAMPLE-001"}],"characterEncoding":null,"source":"legacy","detected":{"symbology":true,"mode":false,"version":false,"errorCorrection":false,"maskPattern":false}},"memo":"这是一个有效期已结束并移除 Tag 的示例。已结束的项目也可以保留而不删除。","validityType":"date","validDate":"2026-10-17","locations":[{"lat":35.6298,"lng":139.7942,"label":"东京国际展览中心"}]},
       {"id":"sample-emojidas","name":"EmojiDas","type":"link","value":"https://sugarware.github.io/EmojiDas/","barcodeFormat":"CODE128","color":"vividblue","favorite":false,"tagIds":[],"codeSpec":null,"memo":"打开用于查找可用于 Tag 标签的表情符号 Web 应用。","validityType":"daily","validDate":"","locations":[]},
       {"id":"sample-cococode-share","name":"CoCo!","type":"qr","value":"https://sugarware.github.io/CoCo-Code","barcodeFormat":"CODE128","color":"vividblue","favorite":true,"tagIds":[],"codeSpec":null,"memo":"用于向他人分享CoCo!的公开网址。","validityType":"daily","validDate":"","locations":[]},
-      {"id":"sample-shopping-memo","name":"购物清单","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"牛奶\n鸡蛋\n纸巾\n电池","validityType":"daily","validDate":"","locations":[]}
+      {"id":"sample-shopping-memo","name":"购物清单","type":"memo","value":"","barcodeFormat":"CODE128","color":"cream","favorite":true,"tagIds":["tag-shopping"],"codeSpec":null,"memo":"☐ 牛奶\n☐ 鸡蛋\n☐ 纸巾\n☐ 电池","validityType":"daily","validDate":"","locations":[]}
     ];
 
     function cloneInitial(value) { return JSON.parse(JSON.stringify(value)); }
@@ -813,7 +826,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.78";
+      if(headerVersion) headerVersion.textContent="v2.79";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -896,6 +909,14 @@
     const formTitle = document.getElementById("formTitle");
     const nameInput = document.getElementById("name");
     const memoInput = document.getElementById("memo");
+    document.getElementById("memoInsert").addEventListener("pointerdown",e=>e.preventDefault());
+    document.getElementById("memoInsert").addEventListener("click",()=>{
+      const pos=memoInput.selectionStart, end=memoInput.selectionEnd;
+      const start=pos===0?0:memoInput.value.lastIndexOf("\n",pos-1)+1;
+      if (/^[☐☑]/.test(memoInput.value.slice(start))) return;
+      memoInput.setRangeText("☐ ",start,start,"preserve");
+      memoInput.focus(); memoInput.setSelectionRange(pos+2,end+2);
+    });
     const validityTypeInput = document.getElementById("validityType");
     const validDateInput = document.getElementById("validDate");
     const typeInput = document.getElementById("type");
@@ -1031,7 +1052,7 @@
         value: String(x.value || ""), barcodeFormat: x.barcodeFormat || "CODE128",
         color: x.color || "white", favorite: x.favorite !== false, tagIds:[...new Set(tagIds)],
         codeSpec: x.codeSpec || null,
-        memo: String(x.memo || ""),
+        memo: String(x.memo || ""), memoColumns: x.memoColumns === 2 ? 2 : 1,
         validityType: x.validityType === "date" ? "date" : "daily",
         validDate: /^\d{4}-\d{2}-\d{2}$/.test(String(x.validDate || "")) ? String(x.validDate) : "",
         locations: Array.isArray(x.locations) ? x.locations.map((p,i) => ({lat:Number(p.lat), lng:Number(p.lng), label:String(p.label || `地点${i+1}`)})).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng) && Math.abs(p.lat)<=90 && Math.abs(p.lng)<=180) : []
@@ -1050,7 +1071,7 @@
         tags=names.map((name,i)=>({id:`tag-${i+1}`,name:String(name||`Tag${i+1}`).slice(0,12),color:validColorName(colors[i],DEFAULT_GROUP_COLORS[i%DEFAULT_GROUP_COLORS.length])}));
       }
       const layout = raw?.layout === "dark" ? "dark" : raw?.layout === "light" ? "light" : "auto";
-      return { tags, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
+      return { tags, memoFont: [12,14,16,18,20,22,24,26,28,30,32].includes(raw?.memoFont)?raw.memoFont:18, memoGap: [0,4,8,12,16,20,24,28].includes(raw?.memoGap)?raw.memoGap:8, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
     }
 
     function loadSettings() {
@@ -2856,7 +2877,7 @@
         favorite: existing ? existing.favorite : false,
         tagIds: [...editTagIds],
         codeSpec: spec,
-        memo: memoInput.value.trim(),
+        memo: memoInput.value.trim(), memoColumns: existing?.memoColumns === 2 ? 2 : 1,
         validityType: validityTypeInput.value === "date" ? "date" : "daily",
         validDate: validityTypeInput.value === "date" ? validDateInput.value : "",
         locations: structuredClone(editLocations)
@@ -2917,16 +2938,53 @@
     }
 
     function showMemo(item) {
+      ++showCodeRequestId;
       codeView.classList.add("memo-view");
+      codeTitle.dataset.i18nSkip="true"; codeText.dataset.i18nSkip="true";
       codeTitle.textContent = item.name;
       codeArea.classList.add("hidden");
-      codeText.textContent = item.memo || "";
-      codeText.style.whiteSpace = "pre-wrap";
-      codeText.style.fontSize = "clamp(18px,4.5vw,28px)";
-      codeText.style.maxWidth = "88vw";
+      codeText.style.whiteSpace = ""; codeText.style.fontSize = ""; codeText.style.maxWidth = "";
       codeVerify.textContent = "";
       reconstructBtn.classList.add("hidden");
-      codeView.classList.add("show");
+      const tools=document.getElementById("memoTools"); tools.replaceChildren();
+      function draw(){
+        const scroll=codeText.scrollTop;
+        const lines=item.memo.split(/\r?\n/), n=item.memoColumns===2?2:1;
+        const grid=document.createElement("div"); grid.className="memo-columns";
+        grid.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+        grid.style.fontSize=`${settings.memoFont}px`;
+        const count=Math.ceil(lines.length/n);
+        for(let c=0;c<n;c++){
+          const col=document.createElement("div"); col.style.minWidth="0";
+          lines.slice(c*count,(c+1)*count).forEach((line,j)=>{
+            const i=c*count+j, match=line.match(/^([☐☑])(?:[\uFE0E\uFE0F])?/u);
+            const row=document.createElement(match?"button":"div"); row.className="memo-line";
+            row.dataset.i18nSkip="true"; row.style.padding=`${settings.memoGap/2}px 0`;
+            const label=document.createElement("span"); label.dataset.i18nSkip="true";
+            label.textContent=match?line.slice(match[0].length).replace(/^ /,""):line||"\u00a0";
+            if(match){
+              row.type="button"; row.setAttribute("role","checkbox"); row.setAttribute("aria-checked",String(match[1]==="☑"));
+              const mark=document.createElementNS("http://www.w3.org/2000/svg","svg"); mark.setAttribute("viewBox","0 0 20 26"); mark.setAttribute("class","memo-mark"); mark.setAttribute("aria-hidden","true");
+              mark.innerHTML='<rect x="2" y="5" width="16" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>'+(match[1]==="☑"?'<path d="M5 13l4 4 7-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>':'');
+              row.append(mark); row.onclick=()=>{
+                const old=item.memo; const parts=old.split(/(\r?\n)/); parts[i*2]= (match[1]==="☐"?"☑":"☐")+parts[i*2].slice(match[0].length); item.memo=parts.join("");
+                if(!saveItems()){item.memo=old;return;} draw(); render();
+              };
+            }
+            row.append(label); col.append(row);
+          }); grid.append(col);
+        }
+        codeText.replaceChildren(grid); codeText.scrollTop=scroll;
+      }
+      function control(text,label,fn){const b=document.createElement("button");b.type="button";b.className="btn";b.dataset.i18nSkip="true";b.textContent=text;b.setAttribute("aria-label",label);b.onclick=fn;tools.append(b);return b;}
+      function adjust(key,delta,min,max){const old=settings[key];settings[key]=Math.max(min,Math.min(max,old+delta));if(!saveSettings())settings[key]=old;draw();}
+      control("A−",tr("文字を小さく","Smaller text","缩小文字"),()=>adjust("memoFont",-2,12,32));
+      control("A＋",tr("文字を大きく","Larger text","放大文字"),()=>adjust("memoFont",2,12,32));
+      control("↕−",tr("行間を狭く","Less spacing","缩小行距"),()=>adjust("memoGap",-4,0,28));
+      control("↕＋",tr("行間を広く","More spacing","增大行距"),()=>adjust("memoGap",4,0,28));
+      const toggle=control("",tr("段組み切替","Switch columns","切换分栏"),()=>{const old=item.memoColumns;item.memoColumns=old===2?1:2;if(!saveItems())item.memoColumns=old;updateToggle();draw();});
+      function updateToggle(){const n=item.memoColumns===2?2:1;toggle.textContent=tr(`${n}段`,`${n} col`,`${n}栏`);}
+      updateToggle(); codeView.classList.add("show"); draw(); codeText.scrollTop=0;
     }
 
     async function showCode(item) {
@@ -3350,7 +3408,7 @@
       }
     });
 
-    const RELEASE="2.78";
+    const RELEASE="2.79";
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
