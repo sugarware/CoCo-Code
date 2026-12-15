@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.86">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.86">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.86">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.87">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.87">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.87">
   <title>CoCo!</title>
   <style>
     :root {
@@ -101,6 +101,7 @@
     #dataBtn.update-available { outline:2px solid #ef4444; outline-offset:1px; }
     .btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 11px; padding: 8px 11px; min-height: 40px; cursor: pointer; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
+    #releaseNotes { margin:8px 0; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:13px; overflow-wrap:anywhere; white-space:pre-wrap; user-select:none; -webkit-user-select:none; }
     #releaseUpdate { display:block; margin-top:10px; }
     #releaseUpdate:disabled { background:var(--card); border-color:var(--line); color:var(--text); opacity:.45; cursor:default; }
     #storageTitle { display:block; margin-top:16px; }
@@ -280,7 +281,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.86 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.87 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -290,7 +291,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.86</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.87</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -319,7 +320,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.86 — Manual updates / persistent storage.
+        v2.87 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -372,6 +373,7 @@
         <label id="releaseTitle"></label>
         <div class="notice" id="releaseStatus" aria-live="polite"></div>
         <button class="btn" id="releaseCheck" type="button"></button>
+        <div id="releaseNotes" data-i18n-skip="true" hidden></div>
         <button class="btn primary" id="releaseUpdate" type="button" disabled></button>
       </div>
       <div class="field">
@@ -855,7 +857,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.86";
+      if(headerVersion) headerVersion.textContent="v2.87";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -3502,7 +3504,19 @@
       }
     });
 
-    const RELEASE="2.86";
+    // Sugarware release notes helper (protocol 1; embedded for offline cache compatibility).
+    const SugarwareReleaseNotes=(()=>{
+      const valid=v=>typeof v==='string'&&/^\d+\.\d+(?:\.\d+)?$/.test(v);
+      function compare(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d);}return 0;}
+      function select(manifest,current,latest,lang){
+        if(!valid(current)||!valid(latest)||manifest?.version!==latest||!Array.isArray(manifest.changes))return [];
+        return manifest.changes.filter(r=>valid(r?.version)&&compare(r.version,current)>0&&compare(r.version,latest)<=0).sort((a,b)=>compare(b.version,a.version)).map(r=>({version:r.version,notes:(Array.isArray(r[lang])?r[lang]:Array.isArray(r.ja)?r.ja:[]).filter(n=>typeof n==='string'&&n.trim())})).filter(r=>r.notes.length);
+      }
+      async function fetchManifest(latest){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./version.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const m=await response.json();if(m.version!==latest||m.protocol!==1)throw Error('Release changed');return m;}finally{clearTimeout(timer);}}
+      return {compare,select,fetchManifest};
+    })();
+    const RELEASE="2.87";
+    let releaseManifest=null;
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
     function workerCall(type,extra={}){
@@ -3537,7 +3551,14 @@
       ].join("\n");
     }
     rel("devToggle").addEventListener("click",()=>{const p=rel("devPanel");p.hidden=!p.hidden;rel("devToggle").setAttribute("aria-expanded",String(!p.hidden));showBootTiming();});
+    function renderReleaseNotes(){
+      const el=rel("releaseNotes");el.hidden=!releaseInfo?.available;
+      if(el.hidden){el.textContent="";return;}
+      const rows=SugarwareReleaseNotes.select(releaseManifest,RELEASE,releaseInfo.version,currentLanguage());
+      el.textContent=tr("変更内容","What's new","更新内容")+"\n"+(rows.length?rows.map(r=>"v"+r.version+"\n"+r.notes.map(n=>"・"+n).join("\n")).join("\n\n"):releaseBusy?tr("取得中…","Loading…","正在获取…"):tr("変更履歴を取得できませんでした。","Release notes unavailable.","无法获取更新记录。"));
+    }
     function releaseLabels(){
+      renderReleaseNotes();
       showBootTiming();
       rel("releaseTitle").textContent=tr("バージョン管理","Version management","版本管理");
       rel("storageTitle").textContent=tr("ストレージ管理","Storage management","存储管理");
@@ -3557,7 +3578,7 @@
     async function checkRelease(automatic=false){
       if(releaseBusy)return;
       releaseBusy=true;releaseError=false;releaseLabels();
-      try{releaseInfo=await workerCall("check");releaseChecked=new Date();}
+      try{releaseInfo=await workerCall("check");releaseChecked=new Date();releaseManifest=null;releaseLabels();if(releaseInfo.available){try{releaseManifest=await SugarwareReleaseNotes.fetchManifest(releaseInfo.version);}catch{}}}
       catch{if(!automatic)releaseError=true;}
       finally{releaseBusy=false;releaseLabels();}
     }

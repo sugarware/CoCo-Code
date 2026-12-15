@@ -1,10 +1,168 @@
 {
-  "version": "2.86",
+  "version": "2.87",
   "protocol": 1,
   "files": {
-    "index.html": "d01aaf023bd09a75474e24dbd1fa7435cd403b9237858b4de69e754f7c98bf52",
-    "manifest.webmanifest": "d7bfa64968738b1626a87523a3ecf1b97b208496ce3b134c63fd7e6a9f71dc44",
+    "index.html": "cef23bdcfe5a2bd955f93a66547b0c8bb38d41d3b2c7895d0650942a72d141ef",
+    "manifest.webmanifest": "d38bd74c30ad9453b303830d1b7bbbaae09b107dfd3015bdf2c018d24a79443a",
     "icon-192.png": "4a02b94b7f7de70fb3608ff3badafaf127eb88c690258ea1446deb0185ca32c4",
     "icon-512.png": "c8693a93059aed75de9012e23082e597c128a327a22224bca6ffd28f7b94574a"
-  }
+  },
+  "changes": [
+    {
+      "version": "2.75",
+      "ja": [
+        "手動更新とオフライン保存の改善"
+      ],
+      "en": [
+        "Manual updates and improved offline storage"
+      ],
+      "zh": [
+        "手动更新及离线存储改进"
+      ]
+    },
+    {
+      "version": "2.76",
+      "ja": [
+        "更新ボタンの表示を改善"
+      ],
+      "en": [
+        "Improved update button display"
+      ],
+      "zh": [
+        "改进更新按钮显示"
+      ]
+    },
+    {
+      "version": "2.77",
+      "ja": [
+        "アプリ名称をCoCo!に統一"
+      ],
+      "en": [
+        "Unified app name to CoCo!"
+      ],
+      "zh": [
+        "统一应用名称为CoCo!"
+      ]
+    },
+    {
+      "version": "2.78",
+      "ja": [
+        "開発者用情報を追加"
+      ],
+      "en": [
+        "Added developer information"
+      ],
+      "zh": [
+        "新增开发者信息"
+      ]
+    },
+    {
+      "version": "2.79",
+      "ja": [
+        "メモのチェックリストと表示調整に対応"
+      ],
+      "en": [
+        "Added memo checklists and display controls"
+      ],
+      "zh": [
+        "支持备忘录清单及显示调整"
+      ]
+    },
+    {
+      "version": "2.80",
+      "ja": [
+        "メモ閲覧画面を改善し、専用編集画面を追加"
+      ],
+      "en": [
+        "Improved memo viewer and added full-screen editor"
+      ],
+      "zh": [
+        "改进备忘录查看并新增全屏编辑"
+      ]
+    },
+    {
+      "version": "2.81",
+      "ja": [
+        "完了項目の非表示と更新通知に対応"
+      ],
+      "en": [
+        "Added completed-item filtering and update indicator"
+      ],
+      "zh": [
+        "支持隐藏已完成项目及更新提示"
+      ]
+    },
+    {
+      "version": "2.82",
+      "ja": [
+        "完了項目の表示方法とメモプレビューを改善"
+      ],
+      "en": [
+        "Improved completed-item styles and memo preview"
+      ],
+      "zh": [
+        "改进已完成项目显示及备忘录预览"
+      ]
+    },
+    {
+      "version": "2.83",
+      "ja": [
+        "不要な文字選択を禁止し、長押し説明を追加"
+      ],
+      "en": [
+        "Prevented unwanted text selection and added long-press help"
+      ],
+      "zh": [
+        "禁止不必要的文字选择并新增长按说明"
+      ]
+    },
+    {
+      "version": "2.84",
+      "ja": [
+        "チェックボックスの一括入力と一括反転を追加"
+      ],
+      "en": [
+        "Added bulk checkbox insertion and inversion"
+      ],
+      "zh": [
+        "新增批量插入及反转复选框"
+      ]
+    },
+    {
+      "version": "2.85",
+      "ja": [
+        "反転ボタンを移動し、誤操作を防止"
+      ],
+      "en": [
+        "Moved invert button to reduce accidental taps"
+      ],
+      "zh": [
+        "移动反转按钮以减少误触"
+      ]
+    },
+    {
+      "version": "2.86",
+      "ja": [
+        "メモの直接編集に対応し、表示不整合を修正"
+      ],
+      "en": [
+        "Enabled direct memo editing and fixed inconsistent preview"
+      ],
+      "zh": [
+        "支持直接编辑备忘录并修复预览不一致"
+      ]
+    },
+    {
+      "version": "2.87",
+      "ja": [
+        "更新チェック時に変更内容を表示"
+      ],
+      "en": [
+        "Show release notes when checking for updates"
+      ],
+      "zh": [
+        "检查更新时显示更新内容"
+      ]
+    }
+  ]
 }
