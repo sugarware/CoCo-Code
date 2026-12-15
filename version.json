@@ -1,11 +1,11 @@
 {
-  "version": "2.88",
+  "version": "2.89",
   "protocol": 1,
   "files": {
-    "index.html": "0bb33fe70db57fc6cf344d91b66049394c8f87d6a03df7cf871d72933c523708",
-    "manifest.webmanifest": "f66541f6a23c4a3bc949106463c1b3c46113c679fa970a6a95f18839cfe6a0d4",
-    "icon-192.png": "4a02b94b7f7de70fb3608ff3badafaf127eb88c690258ea1446deb0185ca32c4",
-    "icon-512.png": "c8693a93059aed75de9012e23082e597c128a327a22224bca6ffd28f7b94574a"
+    "index.html": "172904bb347fd54d8a8170503d96065b167058251b90b10a7858277d4b0bfe74",
+    "manifest.webmanifest": "ad4d41599fa3aa67dabec2ed0071bcf68baa21a891862120368c54598bb0bb46",
+    "icon-192.png": "ed937ec15c82f34540207f566819a4db3922de52281cf572dd7c2a02ec95ad86",
+    "icon-512.png": "c1ead558765679b6388f9270b29c22132526c9c0a812512f4fce5a09d21a41bb"
   },
   "changes": [
     {
@@ -174,6 +174,18 @@
       ],
       "zh": [
         "在位置标签页实时调整附近半径并显示项目距离"
+      ]
+    },
+    {
+      "version": "2.89",
+      "ja": [
+        "タブ設定画面のシステム固定タブ名称を多言語化"
+      ],
+      "en": [
+        "Localized fixed tab names in Tab Settings"
+      ],
+      "zh": [
+        "标签页设置中的固定标签名称支持多语言"
       ]
     }
   ]

@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.88">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.88">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.88">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.89">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.89">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.89">
   <title>CoCo!</title>
   <style>
     :root {
@@ -287,7 +287,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.88 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.89 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -297,7 +297,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.88</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.89</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -331,7 +331,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.88 — Manual updates / persistent storage.
+        v2.89 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -848,6 +848,8 @@
           if ((lang==="en" || lang==="zh") && dict[ja]) el.setAttribute(attr,dict[ja]); else if(lang==="ja") el.setAttribute(attr,ja);
         });
       });
+      const fixedTabNames = [tr("お気に入り","Favorites","收藏"), tr("現在地","Current Location","当前位置"), tr("検索","Search","搜索"), tr("タグ無し","Untagged","无标签")];
+      document.querySelectorAll("#fixedTabSettings input[disabled]").forEach((input,i)=>{ if(i<fixedTabNames.length) input.value=fixedTabNames[i]; });
       document.documentElement.lang=lang==="zh"?"zh-CN":lang;
       document.getElementById("languageJaBtn")?.classList.toggle("selected",lang==="ja");
       document.getElementById("languageEnBtn")?.classList.toggle("selected",lang==="en");
@@ -855,13 +857,14 @@
     }
     function applyLanguage(){
       translateDom(document);
+
       refreshRelease();
       refreshMemoField();
       const lang=currentLanguage();
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.88";
+      if(headerVersion) headerVersion.textContent="v2.89";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -3530,7 +3533,7 @@
       async function fetchManifest(latest){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./version.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const m=await response.json();if(m.version!==latest||m.protocol!==1)throw Error('Release changed');return m;}finally{clearTimeout(timer);}}
       return {compare,select,fetchManifest};
     })();
-    const RELEASE="2.88";
+    const RELEASE="2.89";
     let releaseManifest=null;
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
