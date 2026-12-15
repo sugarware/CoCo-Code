@@ -1,9 +1,9 @@
 {
-  "version": "2.87",
+  "version": "2.88",
   "protocol": 1,
   "files": {
-    "index.html": "cef23bdcfe5a2bd955f93a66547b0c8bb38d41d3b2c7895d0650942a72d141ef",
-    "manifest.webmanifest": "d38bd74c30ad9453b303830d1b7bbbaae09b107dfd3015bdf2c018d24a79443a",
+    "index.html": "0bb33fe70db57fc6cf344d91b66049394c8f87d6a03df7cf871d72933c523708",
+    "manifest.webmanifest": "f66541f6a23c4a3bc949106463c1b3c46113c679fa970a6a95f18839cfe6a0d4",
     "icon-192.png": "4a02b94b7f7de70fb3608ff3badafaf127eb88c690258ea1446deb0185ca32c4",
     "icon-512.png": "c8693a93059aed75de9012e23082e597c128a327a22224bca6ffd28f7b94574a"
   },
@@ -162,6 +162,18 @@
       ],
       "zh": [
         "检查更新时显示更新内容"
+      ]
+    },
+    {
+      "version": "2.88",
+      "ja": [
+        "📍タブでここ半径をリアルタイム調整し、各項目の距離を表示"
+      ],
+      "en": [
+        "Adjust nearby radius live and show item distances in the location tab"
+      ],
+      "zh": [
+        "在位置标签页实时调整附近半径并显示项目距离"
       ]
     }
   ]

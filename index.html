@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.87">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.87">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.87">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.88">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.88">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.88">
   <title>CoCo!</title>
   <style>
     :root {
@@ -63,6 +63,12 @@
     .tab.search-tab { font-size:19px; line-height:1; }
     .selected-tag-name { display:none; flex:0 0 auto; margin:-3px 4px 5px; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .selected-tag-name.visible { display:block; }
+    .radius-bar { flex:0 0 auto; display:flex; align-items:center; gap:6px; margin:0 4px 5px; }
+    .radius-bar[hidden] { display:none; }
+    .radius-bar input[type=range] { flex:1; min-width:0; width:0; min-height:32px; padding:0; border:0; background:transparent; accent-color:var(--accent); }
+    .radius-bar .btn { min-height:32px; padding:2px 8px; }
+    .item.nearby-item { grid-template-columns:auto auto minmax(0,1fr) 3.8em auto auto; gap:5px; }
+    .item-distance { font-size:12px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; opacity:.8; }
     .search-bar { flex:0 0 auto; margin:0 0 8px; }
     .search-bar[hidden] { display:none; }
     .search-bar input { min-height:42px; padding:8px 12px; border-radius:11px; }
@@ -281,7 +287,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.87 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.88 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -291,7 +297,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.87</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.88</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -311,6 +317,11 @@
 
     <div class="selected-tag-name" id="selectedTagName" aria-live="polite" data-i18n-skip="true"></div>
 
+    <div class="radius-bar" id="radiusBar" hidden data-i18n-skip="true">
+      <button class="btn" type="button" id="radiusMinus" data-i18n-skip="true">◀</button>
+      <input type="range" id="radiusSlider" data-i18n-skip="true" min="0" step="1">
+      <button class="btn" type="button" id="radiusPlus" data-i18n-skip="true">▶</button>
+    </div>
     <div class="search-bar" id="searchBar" hidden>
       <input id="searchInput" type="search" placeholder="項目名を検索" aria-label="項目名を検索" autocomplete="off">
     </div>
@@ -320,7 +331,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.87 — Manual updates / persistent storage.
+        v2.88 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -347,15 +358,6 @@
           <button class="btn" id="layoutAutoBtn" type="button">自動</button>
           <button class="btn" id="layoutLightBtn" type="button">ライト</button>
           <button class="btn" id="layoutDarkBtn" type="button">ダーク</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>ここ半径</label>
-        <div class="layout-choice" id="radiusChoice" style="grid-template-columns:repeat(4,minmax(0,1fr));">
-          <button class="btn" type="button" data-radius="50" style="padding-inline:4px;">50m</button>
-          <button class="btn" type="button" data-radius="100" style="padding-inline:4px;">100m</button>
-          <button class="btn" type="button" data-radius="200" style="padding-inline:4px;">200m</button>
-          <button class="btn" type="button" data-radius="500" style="padding-inline:4px;">500m</button>
         </div>
       </div>
       <div class="field">
@@ -569,6 +571,8 @@
 
   <script>
     const bootTiming={js:performance.now(),date:new Date(performance.timeOrigin)};
+    const RADIUS_STEPS = [[50,200,10],[225,500,25],[550,1000,50],[1100,5000,100],[5500,10000,500]].flatMap(([a,b,d])=>Array.from({length:(b-a)/d+1},(_,i)=>a+i*d));
+    function formatDistance(m) { return m<1000 ? `${Math.min(999,Math.round(m))}m` : `${(m/1000).toFixed(1)}km`; }
     const STORAGE_KEY = "idPortalItems.v01";
     const SETTINGS_KEY = "idPortalSettings.v10";
     const INITIALIZED_KEY = "idPortalInitialized.v219";
@@ -857,7 +861,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.87";
+      if(headerVersion) headerVersion.textContent="v2.88";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -876,11 +880,7 @@
       autoBtn?.classList.toggle("selected",mode === "auto");
       light?.classList.toggle("selected",mode === "light");
       darkBtn?.classList.toggle("selected",mode === "dark");
-      document.querySelectorAll("#radiusChoice [data-radius]").forEach(btn=>{
-        const selected=Number(btn.dataset.radius)===settings.locationRadius;
-        btn.classList.toggle("selected",selected);
-        btn.setAttribute("aria-pressed",String(selected));
-      });
+
     }
     systemDarkQuery?.addEventListener?.("change",()=>{ if(settings.layout === "auto") applyLayoutTheme(); });
     applyLayoutTheme();
@@ -1138,7 +1138,7 @@
         tags=names.map((name,i)=>({id:`tag-${i+1}`,name:String(name||`Tag${i+1}`).slice(0,12),color:validColorName(colors[i],DEFAULT_GROUP_COLORS[i%DEFAULT_GROUP_COLORS.length])}));
       }
       const layout = raw?.layout === "dark" ? "dark" : raw?.layout === "light" ? "light" : "auto";
-      return { tags, memoStyle: [0,1,2].includes(raw?.memoStyle)?raw.memoStyle:0, memoFont: [12,14,16,18,20,22,24,26,28,30,32].includes(raw?.memoFont)?raw.memoFont:18, memoGap: [0,4,8,12,16,20,24,28].includes(raw?.memoGap)?raw.memoGap:8, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: [50,100,200,500].includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
+      return { tags, memoStyle: [0,1,2].includes(raw?.memoStyle)?raw.memoStyle:0, memoFont: [12,14,16,18,20,22,24,26,28,30,32].includes(raw?.memoFont)?raw.memoFont:18, memoGap: [0,4,8,12,16,20,24,28].includes(raw?.memoGap)?raw.memoGap:8, starColor:validColorName(raw?.starColor,"white"), locationColor:validColorName(raw?.locationColor,"white"), searchColor:validColorName(raw?.searchColor,"white"), untaggedColor:validColorName(raw?.untaggedColor,"gray"), layout, locationRadius: RADIUS_STEPS.includes(raw?.locationRadius) ? raw.locationRadius : 200, language: raw?.language === "en" ? "en" : raw?.language === "zh" ? "zh" : "ja" };
     }
 
     function loadSettings() {
@@ -1182,11 +1182,19 @@
       let selectedLabel = "";
       if (selectedTag) selectedLabel = tagFullLabel(selectedTag.name);
       else if (activeTab === "star") selectedLabel = tr("お気に入り","Favorites","收藏");
-      else if (activeTab === "location") selectedLabel = `${tr("現在地向け","Nearby","附近")} ${settings.locationRadius}m`;
+      else if (activeTab === "location") selectedLabel = tr("現在地向け","Nearby","附近");
       else if (activeTab === "search") selectedLabel = tr("検索","Search","搜索");
       else if (activeTab === "untagged") selectedLabel = tr("タグ無し","Untagged","无标签");
       selectedTagName.textContent = selectedLabel ? `${selectedLabel} (${count})` : "";
       selectedTagName.classList.toggle("visible", !!selectedLabel);
+      if(activeTab === "location") selectedTagName.textContent += `　${tr("ここ半径","Nearby Radius","附近半径")}：${formatDistance(settings.locationRadius)}`;
+      const bar=document.getElementById("radiusBar"), slider=document.getElementById("radiusSlider");
+      bar.hidden=activeTab!=="location";
+      slider.max=RADIUS_STEPS.length-1; slider.value=RADIUS_STEPS.indexOf(settings.locationRadius);
+      slider.setAttribute("aria-label",tr("ここ半径","Nearby Radius","附近半径")); slider.setAttribute("aria-valuetext",formatDistance(settings.locationRadius));
+      const minus=document.getElementById("radiusMinus"), plus=document.getElementById("radiusPlus");
+      minus.disabled=Number(slider.value)===0; plus.disabled=Number(slider.value)===RADIUS_STEPS.length-1;
+      minus.setAttribute("aria-label",tr("半径を縮小","Decrease radius","缩小半径")); plus.setAttribute("aria-label",tr("半径を拡大","Increase radius","扩大半径"));
     }
 
     function refreshTabs() {
@@ -1227,7 +1235,7 @@
       if (activeTab === "star") return items.filter(x => x.favorite);
       if (activeTab === "location") {
         if (locationState.status !== "ok") return [];
-        return items.filter(x => locationState.distances.has(x.id))
+        return items.filter(x => x.tagIds.length && isItemValidToday(x) && locationState.distances.has(x.id) && locationState.distances.get(x.id) <= settings.locationRadius)
           .slice().sort((a,b) => locationState.distances.get(a.id) - locationState.distances.get(b.id));
       }
       if (activeTab === "untagged") return items.filter(x => !x.tagIds.length);
@@ -1262,10 +1270,9 @@
       const distances=new Map();
         for (const item of items) {
           if (!item.tagIds.length) continue;
-          if (!isItemValidToday(item)) continue;
           let min=Infinity;
           for (const p of (item.locations || [])) min=Math.min(min,distanceMeters(current.lat,current.lng,p.lat,p.lng));
-          if (min <= settings.locationRadius) distances.set(item.id,min);
+          if (Number.isFinite(min)) distances.set(item.id,min);
         }
       return distances;
     }
@@ -1337,7 +1344,7 @@
     }
 
     function saveItems() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); return true; } catch(e) { console.error("項目データの保存に失敗しました",e); alert("項目データを保存できませんでした。端末の空き容量やブラウザの保存設定を確認してください。"); return false; }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); if(locationState.status==="ok" && locationState.current) locationState.distances=nearbyDistances(locationState.current); return true; } catch(e) { console.error("項目データの保存に失敗しました",e); alert("項目データを保存できませんでした。端末の空き容量やブラウザの保存設定を確認してください。"); return false; }
     }
 
     function typeLabel(item) {
@@ -1704,8 +1711,8 @@
         } else if (activeTab === "location") {
           if (locationState.status === "loading") empty.textContent = tr("現在地を取得しています…","Getting current location…","正在获取当前位置…");
           else if (locationState.status === "error") { empty.classList.add("location-error"); empty.textContent = locationState.errorMessage; }
-          else if (locationState.status === "ok") empty.textContent = tr(`現在地から${settings.locationRadius}m以内に登録された項目はありません。`,`No registered items within ${settings.locationRadius} m.`,`当前位置 ${settings.locationRadius} 米内没有已登记的项目。`);
-          else empty.textContent = tr(`📍をダブルタップすると、現在地から${settings.locationRadius}m以内の項目を表示します。`,`Double-tap 📍 to show items within ${settings.locationRadius} m of your current location.`,`双击 📍 可显示当前位置 ${settings.locationRadius} 米内的项目。`);
+          else if (locationState.status === "ok") empty.textContent = tr(`現在地から${formatDistance(settings.locationRadius)}以内に登録された項目はありません。`,`No registered items within ${formatDistance(settings.locationRadius)}.`,`当前位置 ${formatDistance(settings.locationRadius)}内没有已登记的项目。`);
+          else empty.textContent = tr(`📍をダブルタップすると、現在地から${formatDistance(settings.locationRadius)}以内の項目を表示します。`,`Double-tap 📍 to show items within ${formatDistance(settings.locationRadius)} of your current location.`,`双击 📍 可显示当前位置 ${formatDistance(settings.locationRadius)}内的项目。`);
         } else {
           empty.textContent = activeTab === "untagged" ? "♻️タグ無しには項目がありません。" : `${settings.tags.find(t=>`tag:${t.id}`===activeTab)?.name || "Tag"}には項目がありません。`;
         }
@@ -1777,7 +1784,12 @@
         handle.setAttribute("aria-label", `${item.name}をドラッグして並び替え`);
         handle.addEventListener("pointerdown", e => beginDrag(e, item.id));
         buttons.append(handle);
-        row.append(indexLabel, leading, main, meta, buttons);
+        if(activeTab === "location") {
+          row.classList.add("nearby-item");
+          const distance=document.createElement("div"); distance.className="item-distance";
+          distance.textContent=formatDistance(locationState.distances.get(item.id));
+          row.append(indexLabel,leading,main,distance,meta,buttons);
+        } else row.append(indexLabel, leading, main, meta, buttons);
         targetList.appendChild(row);
       });
     }
@@ -3364,13 +3376,16 @@
     layoutAutoBtn.addEventListener("click",()=>{settings.layout="auto";saveSettings();applyLayoutTheme();});
     layoutLightBtn.addEventListener("click",()=>{settings.layout="light";saveSettings();applyLayoutTheme();});
     layoutDarkBtn.addEventListener("click",()=>{settings.layout="dark";saveSettings();applyLayoutTheme();});
-    document.querySelectorAll("#radiusChoice [data-radius]").forEach(btn=>btn.addEventListener("click",()=>{
-      const previous=settings.locationRadius;
-      settings.locationRadius=Number(btn.dataset.radius);
-      if(!saveSettings()) settings.locationRadius=previous;
-      if(locationState.status==="ok" && locationState.current) locationState.distances=nearbyDistances(locationState.current);
-      applyLayoutTheme(); render();
-    }));
+    const radiusSlider=document.getElementById("radiusSlider");
+    function changeRadius(index,commit=false) {
+      settings.locationRadius=RADIUS_STEPS[Math.max(0,Math.min(RADIUS_STEPS.length-1,index))];
+      if(commit) { if(!saveSettings()) settings.locationRadius=loadSettings().locationRadius; }
+      render();
+    }
+    radiusSlider.addEventListener("input",()=>changeRadius(Number(radiusSlider.value)));
+    radiusSlider.addEventListener("change",()=>changeRadius(Number(radiusSlider.value),true));
+    document.getElementById("radiusMinus").addEventListener("click",()=>changeRadius(Number(radiusSlider.value)-1,true));
+    document.getElementById("radiusPlus").addEventListener("click",()=>changeRadius(Number(radiusSlider.value)+1,true));
     openTabSettingsBtn.addEventListener("click", () => { closeDataModal(); openTabSettings(); });
     addGroupBtn.addEventListener("click", addTabDraft);
     saveTabSettingsBtn.addEventListener("click", saveTabSettings);
@@ -3515,7 +3530,7 @@
       async function fetchManifest(latest){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./version.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const m=await response.json();if(m.version!==latest||m.protocol!==1)throw Error('Release changed');return m;}finally{clearTimeout(timer);}}
       return {compare,select,fetchManifest};
     })();
-    const RELEASE="2.87";
+    const RELEASE="2.88";
     let releaseManifest=null;
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
