@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.90">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.90">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.90">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.91">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.91">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.91">
   <title>CoCo!</title>
   <style>
     :root {
@@ -186,10 +186,10 @@
     .memo-view .code-title, .memo-view .code-text, .memo-view .code-text *, #memoEditorTitle, #memoPreviewLabel, .help-panel h2, .help-panel p { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     .memo-empty { text-align:center; padding:12px 0; }
     #memo { display:block; width:100%; height:calc(5.8em + 24px); line-height:1.45; resize:none; overflow:auto; overscroll-behavior:contain; user-select:text; -webkit-user-select:text; }
-    #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; }
+    #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; overflow:hidden; }
     #memoEditor.show { display:flex; }
     #memoEditor .memo-editor-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; }
-    #memoDraft { flex:1; min-height:0; resize:none; font-size:18px; line-height:1.45; overscroll-behavior:contain; color:var(--text); background:var(--card); }
+    #memoDraft { flex:1 1 0px; height:0; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; resize:none; font-size:18px; line-height:1.45; overscroll-behavior:contain; color:var(--text); background:var(--card); }
     #memoEditor .memo-editor-actions { display:flex; justify-content:space-between; gap:12px; flex:none; }
     .close-code { width:100%; min-height:56px; font-size:18px; font-weight:800; border-radius:14px; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
     .reconstruct-corner { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:2; min-height:34px; padding:6px 10px; border-radius:9px; font-size:12px; font-weight:700; background:#eef5ff; border-color:#c8dafd; box-shadow:0 1px 0 rgba(255,255,255,.9) inset; }
@@ -287,7 +287,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.90 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.91 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -297,7 +297,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.90</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.91</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -331,7 +331,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.90 — Manual updates / persistent storage.
+        v2.91 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -864,7 +864,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.90";
+      if(headerVersion) headerVersion.textContent="v2.91";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -952,14 +952,22 @@
     function syncMemoViewport(){
       if(!memoEditor.classList.contains("show"))return;
       const v=window.visualViewport;
-      memoEditor.style.setProperty("--memo-top",`${v?.offsetTop||0}px`);
-      memoEditor.style.setProperty("--memo-height",`${v?.height||window.innerHeight}px`);
+      const top=Math.max(0,v?.offsetTop||0);
+      const height=Math.floor(Math.min(v?.height||window.innerHeight,window.innerHeight));
+      // Reserve space for the iOS keyboard accessory bar when the viewport shrinks.
+      const keyboardOpen=memoFullHeight-height>100;
+      const usable=Math.max(0,height-(keyboardOpen?64:0));
+      for(const [key,value] of [["--memo-top",`${top}px`],["--memo-height",`${usable}px`]]){
+        if(memoEditor.style.getPropertyValue(key)!==value)memoEditor.style.setProperty(key,value);
+      }
     }
+    let memoFullHeight=0;
     let memoViewCommit=null;
     function openMemoEditor(){
       openMemoDraft(memoInput.value,null);
     }
     function openMemoDraft(value,onCommit){
+      memoFullHeight=Math.max(window.innerHeight,window.visualViewport?.height||0,document.documentElement.clientHeight);
       memoViewCommit=onCommit;
       document.activeElement?.blur();
       memoDraft.value=value;
@@ -969,6 +977,7 @@
       document.getElementById("memoInsert").textContent=tr("☐ 一括入力","☐ Insert all","☐ 批量插入");
       memoEditor.classList.add("show"); memoEditor.setAttribute("aria-hidden","false");
       syncMemoViewport(); memoDraft.focus(); memoDraft.setSelectionRange(0,0); memoDraft.scrollTop=0;
+      [100,350,650].forEach(ms=>setTimeout(syncMemoViewport,ms));
     }
     function closeMemoEditor(commit){
       if(commit){
@@ -3553,7 +3562,7 @@
       async function fetchManifest(latest){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./version.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const m=await response.json();if(m.version!==latest||m.protocol!==1)throw Error('Release changed');return m;}finally{clearTimeout(timer);}}
       return {compare,select,fetchManifest};
     })();
-    const RELEASE="2.90";
+    const RELEASE="2.91";
     let releaseManifest=null;
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
