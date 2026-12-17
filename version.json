@@ -1,9 +1,9 @@
 {
-  "version": "2.89",
+  "version": "2.90",
   "protocol": 1,
   "files": {
-    "index.html": "172904bb347fd54d8a8170503d96065b167058251b90b10a7858277d4b0bfe74",
-    "manifest.webmanifest": "ad4d41599fa3aa67dabec2ed0071bcf68baa21a891862120368c54598bb0bb46",
+    "index.html": "5c8bdb4c90a5ec62405b95aa737617f202e2ed22d804acfd732ac84014ac0114",
+    "manifest.webmanifest": "1182285e78ef3406aa03e79497de580f364a9aacc3b9c42cb83a85360f70e80b",
     "icon-192.png": "ed937ec15c82f34540207f566819a4db3922de52281cf572dd7c2a02ec95ad86",
     "icon-512.png": "c1ead558765679b6388f9270b29c22132526c9c0a812512f4fce5a09d21a41bb"
   },
@@ -186,6 +186,18 @@
       ],
       "zh": [
         "标签页设置中的固定标签名称支持多语言"
+      ]
+    },
+    {
+      "version": "2.90",
+      "ja": [
+        "メモ閲覧画面から直接編集・保存できるように改善"
+      ],
+      "en": [
+        "Edit and save memos directly from the memo viewer"
+      ],
+      "zh": [
+        "支持从备注查看页面直接编辑和保存"
       ]
     }
   ]
