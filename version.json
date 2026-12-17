@@ -1,9 +1,9 @@
 {
-  "version": "2.91",
+  "version": "2.92",
   "protocol": 1,
   "files": {
-    "index.html": "78db9c47fd84cdc635900727f49fdc8511727db7d149f7ee1e2126c1e8991ad6",
-    "manifest.webmanifest": "35a509db5375d60aebb7489ce4029d77f554e67d9c6fba80e716e14134c075b6",
+    "index.html": "06a84673984c745c2e53d120e9fb53a2c7f4a5ff5e1e41d849524fe324592b8b",
+    "manifest.webmanifest": "da21bccffe075373407e16086c0505c1d1b1e17dfd95fc786ffdcf6a10683dc1",
     "icon-192.png": "ed937ec15c82f34540207f566819a4db3922de52281cf572dd7c2a02ec95ad86",
     "icon-512.png": "c1ead558765679b6388f9270b29c22132526c9c0a812512f4fce5a09d21a41bb"
   },
@@ -210,6 +210,18 @@
       ],
       "zh": [
         "改进键盘显示时的备注编辑区域"
+      ]
+    },
+    {
+      "version": "2.92",
+      "ja": [
+        "メモ編集領域を拡大し、背後の閲覧画面を非表示"
+      ],
+      "en": [
+        "Expanded memo editor and hid the underlying viewer"
+      ],
+      "zh": [
+        "扩大备注编辑区域并隐藏背后的查看页面"
       ]
     }
   ]

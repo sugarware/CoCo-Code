@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="CoCo!">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.91">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.91">
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.91">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.92">
+  <link rel="shortcut icon" type="image/png" href="icon-192.png?v=2.92">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.92">
   <title>CoCo!</title>
   <style>
     :root {
@@ -188,6 +188,8 @@
     #memo { display:block; width:100%; height:calc(5.8em + 24px); line-height:1.45; resize:none; overflow:auto; overscroll-behavior:contain; user-select:text; -webkit-user-select:text; }
     #memoEditor { position:fixed; inset:0 0 auto; top:var(--memo-top,0px); height:var(--memo-height,100dvh); z-index:70; background:var(--bg); color:var(--text); padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); display:none; flex-direction:column; gap:10px; overflow:hidden; }
     #memoEditor.show { display:flex; }
+    body.memo-editing #codeView, body.memo-editing #editModal { visibility:hidden; }
+    body.memo-editing::after { content:""; position:fixed; inset:0; z-index:69; background:var(--bg); pointer-events:none; }
     #memoEditor .memo-editor-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex:none; }
     #memoDraft { flex:1 1 0px; height:0; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; resize:none; font-size:18px; line-height:1.45; overscroll-behavior:contain; color:var(--text); background:var(--card); }
     #memoEditor .memo-editor-actions { display:flex; justify-content:space-between; gap:12px; flex:none; }
@@ -287,7 +289,7 @@
     /* ID editor follows the visible viewport while the keyboard is open. */
     #editModal { top:var(--edit-top, 0px); bottom:auto; height:var(--edit-height, 100dvh); }
     #editModal > .sheet { max-height:min(92dvh, 100%); }
-    /* v2.91 startup diagnostic: visible before app JavaScript initialization completes. */
+    /* v2.92 startup diagnostic: visible before app JavaScript initialization completes. */
     #startupProbe { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text); font-weight:700; }
     #startupProbe.hidden { display:none; }
   </style>
@@ -297,7 +299,7 @@
   <div class="app">
     <header>
       <div>
-        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.91</span></div>
+        <div class="title-row"><h1>CoCo!</h1><span class="header-version">v2.92</span></div>
         <div class="sub">ココで使うもの、すぐCoCoに。</div>
       </div>
       <div class="toolbar">
@@ -331,7 +333,7 @@
       <main id="listRight" class="list" aria-label="項目一覧 右側"></main>
 
       <div class="footnote">
-        v2.91 — Manual updates / persistent storage.
+        v2.92 — Manual updates / persistent storage.
       </div>
     </div>
   </div>
@@ -864,7 +866,7 @@
       const appTitle=document.querySelector("header h1");
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       const headerVersion=document.querySelector(".header-version");
-      if(headerVersion) headerVersion.textContent="v2.91";
+      if(headerVersion) headerVersion.textContent="v2.92";
       document.title=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
       render?.();
       if(appTitle) appTitle.textContent=lang==="ja"?"CoCo!":lang==="zh"?"CoCo!":"CoCo!";
@@ -954,9 +956,10 @@
       const v=window.visualViewport;
       const top=Math.max(0,v?.offsetTop||0);
       const height=Math.floor(Math.min(v?.height||window.innerHeight,window.innerHeight));
-      // Reserve space for the iOS keyboard accessory bar when the viewport shrinks.
+      // Use the reported visual viewport directly; avoid double-counting the accessory bar.
       const keyboardOpen=memoFullHeight-height>100;
-      const usable=Math.max(0,height-(keyboardOpen?64:0));
+      const usable=Math.max(0,height);
+      memoEditor.style.paddingBottom=keyboardOpen?"8px":"";
       for(const [key,value] of [["--memo-top",`${top}px`],["--memo-height",`${usable}px`]]){
         if(memoEditor.style.getPropertyValue(key)!==value)memoEditor.style.setProperty(key,value);
       }
@@ -975,6 +978,7 @@
       document.getElementById("memoCancel").textContent=tr("キャンセル","Cancel","取消");
       document.getElementById("memoConfirm").textContent=tr("確定","Done","确定");
       document.getElementById("memoInsert").textContent=tr("☐ 一括入力","☐ Insert all","☐ 批量插入");
+      document.body.classList.add("memo-editing");
       memoEditor.classList.add("show"); memoEditor.setAttribute("aria-hidden","false");
       syncMemoViewport(); memoDraft.focus(); memoDraft.setSelectionRange(0,0); memoDraft.scrollTop=0;
       [100,350,650].forEach(ms=>setTimeout(syncMemoViewport,ms));
@@ -985,7 +989,7 @@
         else {memoInput.value=memoDraft.value;refreshMemoField();}
       }
       memoViewCommit=null;
-      memoDraft.blur(); memoEditor.classList.remove("show");memoEditor.setAttribute("aria-hidden","true");
+      memoDraft.blur(); document.body.classList.remove("memo-editing"); memoEditor.classList.remove("show");memoEditor.setAttribute("aria-hidden","true");
     }
     memoOpen.addEventListener("click",openMemoEditor);
     document.getElementById("memoCancel").addEventListener("click",()=>closeMemoEditor(false));
@@ -3562,7 +3566,7 @@
       async function fetchManifest(latest){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch('./version.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const m=await response.json();if(m.version!==latest||m.protocol!==1)throw Error('Release changed');return m;}finally{clearTimeout(timer);}}
       return {compare,select,fetchManifest};
     })();
-    const RELEASE="2.91";
+    const RELEASE="2.92";
     let releaseManifest=null;
     let releaseInfo=null, releaseBusy=false, releaseError=false, releaseChecked=null;
     const rel=id=>document.getElementById(id);
